@@ -206,7 +206,7 @@ void OperationsController::open() {
               {.out = &clear,
                .text = "Clear Finished",
                .controlHeight = Style::controlHeightSm,
-               .variant = ButtonVariant::Ghost,
+               .variant = ButtonVariant::Default,
                .onClick = [this] { m_hub.clearFinishedActivities(); }}
           )
       )
@@ -310,7 +310,8 @@ void OperationsController::details(std::uint64_t id) {
           {.justify = FlexJustify::End, .gap = Style::spaceSm},
           ui::button(
               {.text = "Back",
-               .variant = ButtonVariant::Ghost,
+               .controlHeight = Style::controlHeightSm,
+               .variant = ButtonVariant::Default,
                .onClick =
                    [this] {
                      m_reopen = true;
@@ -319,8 +320,9 @@ void OperationsController::details(std::uint64_t id) {
           ),
           ui::button(
               {.text = "Copy Report",
+               .controlHeight = Style::controlHeightSm,
                .enabled = m_page.clipboard().available(),
-               .variant = ButtonVariant::Ghost,
+               .variant = ButtonVariant::Default,
                .onClick = [this, id] {
                  const auto text = m_hub.activityReport(id);
                  if (text) {

@@ -146,7 +146,7 @@ SettingsDialog::SettingsDialog(
            .text = "Reset All Settings",
            .glyph = "restore",
            .controlHeight = Style::controlHeightSm,
-           .variant = ButtonVariant::Ghost,
+           .variant = ButtonVariant::Default,
            .onClick = [this] { onResetClicked(); }}
       )
   );
@@ -964,7 +964,7 @@ void SettingsDialog::disarmReset() {
     return;
   }
   m_reset->setText("Reset All Settings");
-  m_reset->setVariant(ButtonVariant::Ghost);
+  m_reset->setVariant(ButtonVariant::Default);
 }
 void SettingsDialog::reveal(const Node* node) {
   m_navigationScroll->requestScrollIntoView(node);

@@ -128,7 +128,7 @@ namespace {
              .participatesInLayout = onChangeIcon != nullptr},
             ui::button({
                 .text = "Change Icon…",
-                .variant = ButtonVariant::Ghost,
+                .variant = ButtonVariant::Default,
                 .onClick = [onChangeIcon] {
                   if (onChangeIcon) {
                     onChangeIcon();
@@ -721,7 +721,7 @@ void PropertiesController::show(
             ui::button(
                 {.out = &detailsButton,
                  .text = "Details…",
-                 .variant = ButtonVariant::Ghost,
+                 .variant = ButtonVariant::Default,
                  .visible = false,
                  .participatesInLayout = false,
                  .onClick = [this] { showDetails(!m_detailsShown); }}
@@ -730,7 +730,7 @@ void PropertiesController::show(
                 {.out = &reportButton,
                  .text = "Copy Report",
                  .enabled = false,
-                 .variant = ButtonVariant::Ghost,
+                 .variant = ButtonVariant::Default,
                  .visible = false,
                  .participatesInLayout = false,
                  .onClick =
@@ -751,7 +751,7 @@ void PropertiesController::show(
             ui::button(
                 {.out = &cancelButton,
                  .text = "Cancel",
-                 .variant = ButtonVariant::Ghost,
+                 .variant = ButtonVariant::Default,
                  .visible = false,
                  .participatesInLayout = false,
                  .onClick =
@@ -762,7 +762,7 @@ void PropertiesController::show(
                      }}
             ),
             ui::button(
-                {.text = "Close", .variant = ButtonVariant::Ghost, .onClick = [this] { m_page.dismissPopup(); }}
+                {.text = "Close", .variant = ButtonVariant::Default, .onClick = [this] { m_page.dismissPopup(); }}
             ),
             ui::button(
                 {.out = &save,
