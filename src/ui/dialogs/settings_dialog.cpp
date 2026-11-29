@@ -267,6 +267,10 @@ void SettingsDialog::addGeneralPage() {
       P::SingleClickLocationEdit, "Single-Click Location Bar to Edit",
       "With breadcrumbs shown, click the current folder or empty space once to edit"
   );
+  addBool(
+      P::BrowseArchives, "Browse Archives in Luciole",
+      "Otherwise Open uses the default application; Browse Archive stays in the context menu"
+  );
   card("Tabs and Windows");
   addBool(P::SwitchToNewTab, "Switch to New Folder Tabs", "Otherwise keep browsing the current tab");
   addBool(P::RestoreLastWindow, "Restore Tabs from Last Closed Window", "Reopens them once, in the next new window");

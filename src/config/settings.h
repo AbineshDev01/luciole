@@ -24,6 +24,7 @@ namespace luciole {
     DropAction dropAction = DropAction::Menu;
     bool alwaysShowFullPath = false;
     bool singleClickLocationEdit = false;
+    bool browseArchives = true; // Open browses archives in Luciole instead of the default application.
     bool confirmPermanentDeletion = true;
     bool confirmDriveRemoval = true;
     bool showPermanentDeletion = false;
@@ -105,6 +106,7 @@ namespace luciole {
     DropAction,
     AlwaysShowFullPath,
     SingleClickLocationEdit,
+    BrowseArchives,
     ConfirmPermanentDeletion,
     ConfirmDriveRemoval,
     ShowPermanentDeletion,
@@ -220,6 +222,7 @@ namespace luciole {
     static constexpr PreferenceKey<luciole::DropAction> DropAction{Id::DropAction};
     static constexpr PreferenceKey<bool> AlwaysShowFullPath{Id::AlwaysShowFullPath};
     static constexpr PreferenceKey<bool> SingleClickLocationEdit{Id::SingleClickLocationEdit};
+    static constexpr PreferenceKey<bool> BrowseArchives{Id::BrowseArchives};
     static constexpr PreferenceKey<bool> ConfirmPermanentDeletion{Id::ConfirmPermanentDeletion};
     static constexpr PreferenceKey<bool> ConfirmDriveRemoval{Id::ConfirmDriveRemoval};
     static constexpr PreferenceKey<bool> ShowPermanentDeletion{Id::ShowPermanentDeletion};

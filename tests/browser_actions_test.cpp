@@ -813,6 +813,9 @@ namespace {
         && R::state(A::BrowseArchive, c, request).enabled
     );
     TEST_CHECK(R::openAction(c, request) == A::BrowseArchive);
+    c.browseArchives = false;
+    TEST_CHECK(R::openAction(c, request) == A::Open);
+    c.browseArchives = true;
     c.operationsBusy = true;
     TEST_CHECK(!R::state(A::BrowseArchive, c, request).enabled && !R::state(A::Compress, c, request).enabled);
     // A running job refuses Browse Archive instead of letting Open fall back to another application.

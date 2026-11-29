@@ -921,7 +921,10 @@ bool luciole::ActionRegistry::current(const ActionContext& context, const Action
          });
 }
 luciole::BrowserAction luciole::ActionRegistry::openAction(const ActionContext& context, const ActionRequest& request) {
-  return !context.chooser && current(context, request, ActionScope::Targets) && browsableArchive(context, request)
+  return !context.chooser
+          && context.browseArchives
+          && current(context, request, ActionScope::Targets)
+          && browsableArchive(context, request)
       ? A::BrowseArchive
       : A::Open;
 }

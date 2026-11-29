@@ -1478,6 +1478,7 @@ luciole::ActionContext BrowserPage::actionContext() const {
       .canUndo = m_hub.canUndo(),
       .canRedo = m_hub.canRedo(),
       .chooser = choosing(),
+      .browseArchives = settings().browseArchives,
       .singleSelection = browser().model().singleSelection(),
       .folderViews = m_folderView.enabled(),
       .folderViewCustomized = m_folderView.customized()

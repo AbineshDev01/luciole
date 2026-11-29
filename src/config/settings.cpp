@@ -362,6 +362,7 @@ namespace {
           P::SingleClickLocationEdit, "single_click_location_edit",
           [](S& s) -> auto& { return s.singleClickLocationEdit; }
       ),
+      describe(P::BrowseArchives, "browse_archives", [](S& s) -> auto& { return s.browseArchives; }),
       describe(
           P::ConfirmPermanentDeletion, "confirm_permanent_deletion",
           [](S& s) -> auto& { return s.confirmPermanentDeletion; }

@@ -13,7 +13,7 @@ Symbolic links are stored as links with their original target text, not their co
 
 ## Browse an archive
 
-Double-click, press `Enter` or choose **Open** on a supported local archive, or choose **Browse Archive**. The read-only archive page shows:
+Double-click, press `Enter` or choose **Open** on a supported local archive, or choose **Browse Archive**. To open archives in your default application instead, turn off **Settings → General → Browse Archives in Luciole**, or set `browser.browse_archives = false`; **Browse Archive** stays in the context menu. The read-only archive page shows:
 
 - the name, format, compression, size and a contents summary
 - breadcrumbs for folders inside the archive
