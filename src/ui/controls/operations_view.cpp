@@ -184,7 +184,7 @@ public:
         )
     );
 
-    // Inline active footer: current item name on the left, Details / Review / Cancel on the right.
+    // Inline active footer: current item name on the left, Review / Pause / Cancel on the right.
     addChild(
         ui::row(
             {.out = &m_footerRow,
@@ -202,7 +202,6 @@ public:
                  .configure = literal}
             ),
             button(&m_review, "Review", ActivityAction::Review),
-            iconButton(&m_footerDetails, "info-circle", "Details", ActivityAction::Details),
             iconButton(&m_pause, "player-pause", "Pause", ActivityAction::Pause),
             iconButton(&m_cancel, "player-stop", "Cancel", ActivityAction::Cancel)
         )
@@ -243,8 +242,8 @@ public:
       m_statusRight->setColor(colorSpecFromRole(flushing ? ColorRole::Tertiary : ColorRole::OnSurfaceVariant));
     }
 
-    // Header Details shows on finished rows; active rows place Details beside Cancel in the footer.
-    setShown(*m_details, activity.finished);
+    // Only a finished job with something to report offers Details; a running row and a clean success show it all.
+    setShown(*m_details, activity.finished && activity.state != luciole::ActivityState::Succeeded);
     setShown(*m_retry, activity.canRetry);
 
     const bool hasBar = !activity.finished && (activity.progress.has_value() || activity.progressPending);
@@ -276,7 +275,6 @@ public:
 
     const bool hasFooter = !activity.finished;
     setShown(*m_footerRow, hasFooter);
-    setShown(*m_footerDetails, hasFooter);
     setShown(*m_review, hasFooter && activity.canReview);
     setShown(*m_pause, hasFooter && (activity.canPause || activity.paused));
     m_pause->setGlyph(activity.paused ? "player-play" : "player-pause");
@@ -293,9 +291,8 @@ public:
     if (focused == nullptr) {
       return std::nullopt;
     }
-    const std::array<std::pair<const Button*, ActivityAction>, 6> pairs{{
+    const std::array<std::pair<const Button*, ActivityAction>, 5> pairs{{
         {m_details, ActivityAction::Details},
-        {m_footerDetails, ActivityAction::Details},
         {m_review, ActivityAction::Review},
         {m_pause, ActivityAction::Pause},
         {m_cancel, ActivityAction::Cancel},
@@ -310,18 +307,11 @@ public:
   }
 
   InputArea* focusForAction(ActivityAction action) const {
-    if (action == ActivityAction::Details) {
-      for (Button* candidate : {m_footerDetails, m_details}) {
-        if (effectivelyVisible(candidate, this)) {
-          return candidate->inputArea();
-        }
-      }
-      return firstVisibleAction();
-    }
-    Button* target = action == ActivityAction::Review ? m_review
-        : action == ActivityAction::Pause             ? m_pause
-        : action == ActivityAction::Cancel            ? m_cancel
-                                                      : m_retry;
+    Button* target = action == ActivityAction::Details ? m_details
+        : action == ActivityAction::Review             ? m_review
+        : action == ActivityAction::Pause              ? m_pause
+        : action == ActivityAction::Cancel             ? m_cancel
+                                                       : m_retry;
     if (effectivelyVisible(target, this)) {
       return target->inputArea();
     }
@@ -329,7 +319,7 @@ public:
   }
 
   InputArea* firstVisibleAction() const {
-    for (Button* candidate : {m_details, m_footerDetails, m_review, m_pause, m_cancel, m_retry}) {
+    for (Button* candidate : {m_details, m_review, m_pause, m_cancel, m_retry}) {
       if (effectivelyVisible(candidate, this)) {
         return candidate->inputArea();
       }
@@ -359,8 +349,7 @@ private:
   ProgressBar* m_progress = nullptr;
   Label *m_percent = nullptr, *m_detailLeft = nullptr, *m_detailRight = nullptr;
   Label *m_summary = nullptr, *m_current = nullptr;
-  Button *m_details = nullptr, *m_footerDetails = nullptr, *m_pause = nullptr, *m_cancel = nullptr, *m_review = nullptr,
-         *m_retry = nullptr;
+  Button *m_details = nullptr, *m_pause = nullptr, *m_cancel = nullptr, *m_review = nullptr, *m_retry = nullptr;
   // Read by the shared pause button at click time, without capturing the row.
   std::shared_ptr<bool> m_paused = std::make_shared<bool>(false);
 };

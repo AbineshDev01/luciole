@@ -56,12 +56,13 @@ namespace {
   struct Counts {
     std::size_t done = 0, failed = 0, cancelled = 0, skipped = 0;
     bool partial = false;
-    void finish(JobActivity& activity) const {
+    // `duration` follows the completed count ("3 completed in 1m 12s") when the service timed the job.
+    void finish(JobActivity& activity, std::string_view duration = {}) const {
       activity.finished = true;
       activity.state = failed || partial ? (done || partial ? ActivityState::Partial : ActivityState::Failed)
           : cancelled                    ? ActivityState::Cancelled
                                          : ActivityState::Succeeded;
-      activity.summary = std::format("{} completed", done);
+      activity.summary = std::format("{} completed{}", done, duration);
       if (failed) {
         activity.summary += std::format(" · {} failed", failed);
       }
@@ -96,7 +97,7 @@ namespace {
   }
   void transferResults(
       JobActivity& activity, const std::vector<luciole::TransferResult>& results, bool details,
-      std::string_view completedLabel = {}
+      std::string_view completedLabel = {}, std::string_view duration = {}
   ) {
     constexpr std::array names{"Moved", "Copied", "Skipped", "Failed", "Cancelled", "Partial", "Linked", "Deleted"};
     Counts counts;
@@ -139,7 +140,7 @@ namespace {
         append(append, result, 0);
       }
     }
-    counts.finish(activity);
+    counts.finish(activity, duration);
     report.publish(activity, details);
   }
   void simple(
@@ -419,7 +420,13 @@ namespace {
       applyTransferMeters(measured, activity, activity.paused);
     } else {
       activity.info = infoText(measured, true, service.elapsed(), false);
-      transferResults(activity, service.results(), details);
+      // Details hide on a clean success, so the row carries the time it took; history-loaded jobs have none.
+      std::string duration;
+      if (const auto elapsed = service.elapsed()) {
+        const auto seconds = static_cast<std::uint64_t>(elapsed->count() / 1000);
+        duration = " in " + (seconds ? timeText(seconds) : std::string("<1s"));
+      }
+      transferResults(activity, service.results(), details, {}, duration);
       activity.canRetry = service.retryable() > 0;
       if (details && !service.report().empty()) {
         activity.report = std::make_shared<const std::string>(bounded(service.report()));

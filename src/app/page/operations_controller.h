@@ -12,7 +12,6 @@
 #include <utility>
 
 class Button;
-class Flex;
 class InputArea;
 class Label;
 struct LayoutRect;
@@ -40,7 +39,6 @@ public:
 private:
   void act(std::uint64_t id, ActivityAction action);
   void details(std::uint64_t id);
-  void refreshDetails();
   void closed();
   void showButtonProgress(std::optional<float> progress);
   void showButtonSpinner(bool spinning);
@@ -56,12 +54,6 @@ private:
   ScrollView* m_detailsScroll = nullptr;
   Label* m_reportLabel = nullptr;
   Label* m_infoLabel = nullptr;
-  Flex* m_detailsBarRow = nullptr;
-  ProgressBar* m_detailsBar = nullptr;
-  Label* m_detailsPercent = nullptr;
-  std::optional<std::uint64_t> m_detailsId;
-  std::shared_ptr<const std::string> m_displayedReport;
-  bool m_detailsLive = false;
   Timer m_progress;
   ProgressBar* m_buttonProgress = nullptr;
   // The toolbar button's tooltip text, read by its refreshing tooltip provider.

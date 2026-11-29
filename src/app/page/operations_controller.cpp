@@ -170,15 +170,8 @@ void OperationsController::onFrame() {
     }
     m_page.popupSurface()->requestLayout();
   }
-  // The details dialog follows the same job as the list, so it refreshes from the same snapshot.
-  if (m_detailsId) {
-    refreshDetails();
-    if (m_page.popupSurface()) {
-      m_page.popupSurface()->requestLayout();
-    }
-  }
-  // Progress is only drawn by the popover, the details dialog and the toolbar button's bar.
-  const bool polling = (progressing && (m_view || m_button->visible())) || m_detailsLive;
+  // Progress is only drawn by the popover and the toolbar button's bar.
+  const bool polling = progressing && (m_view || m_button->visible());
   if (polling && !m_progress.active()) {
     m_progress.startRepeating(std::chrono::milliseconds(200), [this] { markDirty(); });
   } else if (!polling) {
@@ -269,12 +262,6 @@ void OperationsController::closed() {
   m_detailsScroll = nullptr;
   m_reportLabel = nullptr;
   m_infoLabel = nullptr;
-  m_detailsBarRow = nullptr;
-  m_detailsBar = nullptr;
-  m_detailsPercent = nullptr;
-  m_detailsId.reset();
-  m_displayedReport.reset();
-  m_detailsLive = false;
 }
 
 void OperationsController::act(std::uint64_t id, ActivityAction action) {
@@ -310,51 +297,41 @@ void OperationsController::details(std::uint64_t id) {
     return;
   }
   ScrollView* scroll = nullptr;
-  Flex* barRow = nullptr;
-  ProgressBar* bar = nullptr;
-  Label* percent = nullptr;
   Label* info = nullptr;
   Label* label = nullptr;
+  // Details belong to finished jobs, so the dialog shows one fixed snapshot rather than following the job.
+  const auto activities = m_hub.activities();
+  const auto* shown = findActivity(activities, id);
+  const std::string infoText = shown ? (shown->info.empty() ? shown->summary : shown->info) : std::string();
+  const std::string reportText = report ? *report : std::string();
   auto body = ui::scrollView(
       {.out = &scroll, .viewportPaddingH = 0.0F, .viewportPaddingV = 0.0F, .fillWidth = true, .flexGrow = 1.0F}
   );
   body->content()->setAlign(FlexAlign::Stretch);
   body->content()->setGap(Style::spaceSm);
-  body->content()->addChild(
-      ui::row(
-          {.out = &barRow, .align = FlexAlign::Center, .gap = Style::spaceSm + 2.0F},
-          ui::progressBar(
-              {.out = &bar,
-               .fill = colorSpecFromRole(ColorRole::Primary),
-               .track = colorSpecFromRole(ColorRole::SurfaceContainerHigh),
-               .height = 6.0F,
-               .flexGrow = 1.0F}
-          ),
-          ui::label(
-              {.out = &percent,
-               .fontSize = Style::fontSizeCaption,
-               .fontWeight = FontWeight::SemiBold,
-               .fontFeatures = "tnum=1",
-               .color = colorSpecFromRole(ColorRole::OnSurface),
-               .minWidth = 36.0F,
-               .maxLines = 1,
-               .textAlign = TextAlign::End,
-               .configure = [](Label& text) { text.setUseMarkup(false); }}
-          )
-      )
-  );
   // The meters column is monospace so its labels line up, as the report below it reads line by line.
   body->content()->addChild(
       ui::label(
-          {.out = &info, .fontFamily = "monospace", .maxWidth = 500.0F, .maxLines = 8192, .configure = [](Label& text) {
-             text.setUseMarkup(false);
-           }}
+          {.out = &info,
+           .text = infoText,
+           .fontFamily = "monospace",
+           .maxWidth = 500.0F,
+           .maxLines = 8192,
+           .visible = !infoText.empty(),
+           .participatesInLayout = !infoText.empty(),
+           .configure = [](Label& text) { text.setUseMarkup(false); }}
       )
   );
   body->content()->addChild(
-      ui::label({.out = &label, .maxWidth = 500.0F, .maxLines = 8192, .configure = [](Label& text) {
-                   text.setUseMarkup(false);
-                 }})
+      ui::label(
+          {.out = &label,
+           .text = reportText,
+           .maxWidth = 500.0F,
+           .maxLines = 8192,
+           .visible = !reportText.empty(),
+           .participatesInLayout = !reportText.empty(),
+           .configure = [](Label& text) { text.setUseMarkup(false); }}
+      )
   );
   auto root = ui::column(
       {.align = FlexAlign::Stretch},
@@ -375,14 +352,9 @@ void OperationsController::details(std::uint64_t id) {
           ui::button(
               {.text = "Copy Report",
                .controlHeight = Style::controlHeightSm,
-               .enabled = m_page.clipboard().available(),
+               .enabled = m_page.clipboard().available() && report != nullptr,
                .variant = ButtonVariant::Default,
-               .onClick = [this, id] {
-                 const auto text = m_displayedReport ? m_displayedReport : m_hub.activityReport(id);
-                 if (text) {
-                   m_page.clipboard().setClipboardText(*text);
-                 }
-               }}
+               .onClick = [this, report] { m_page.clipboard().setClipboardText(*report); }}
           )
       )
   );
@@ -390,49 +362,10 @@ void OperationsController::details(std::uint64_t id) {
   m_page.showDialog(std::move(root), DialogWidth::Medium);
   if (m_page.popupSurface()) {
     m_detailsScroll = scroll;
-    m_detailsBarRow = barRow;
-    m_detailsBar = bar;
-    m_detailsPercent = percent;
     m_infoLabel = info;
     m_reportLabel = label;
-    m_detailsId = id;
     m_page.activePopup().bind(ActivePopup::Kind::OperationDetails, [this] { closed(); });
-    refreshDetails();
   }
-}
-
-// Pushes the current snapshot into the open dialog: progress, every measured field, and the report.
-void OperationsController::refreshDetails() {
-  if (!m_detailsId || !m_infoLabel || !m_reportLabel || !m_detailsBarRow || !m_detailsBar || !m_detailsPercent) {
-    return;
-  }
-  const auto activities = m_hub.activities();
-  const auto* shown = findActivity(activities, *m_detailsId);
-  if (!shown) {
-    m_detailsLive = false;
-    return;
-  }
-  m_detailsLive = !shown->finished;
-  const std::string& info = shown->info.empty() ? shown->summary : shown->info;
-  m_infoLabel->setText(info);
-  m_infoLabel->setVisible(!info.empty());
-  m_infoLabel->setParticipatesInLayout(!info.empty());
-  const bool bar = m_detailsLive && (shown->progress.has_value() || shown->progressPending);
-  m_detailsBarRow->setVisible(bar);
-  m_detailsBarRow->setParticipatesInLayout(bar);
-  if (bar) {
-    m_detailsBar->setProgress(shown->progress ? std::clamp(*shown->progress, 0.0F, 1.0F) : 0.0F);
-    m_detailsPercent->setText(shown->progressText.empty() ? "…" : shown->progressText);
-    m_detailsPercent->setColor(colorSpecFromRole(shown->progress ? ColorRole::OnSurface : ColorRole::OnSurfaceVariant));
-  }
-  const auto report = m_hub.activityReport(*m_detailsId);
-  if (report && !report->empty()) {
-    m_displayedReport = report;
-  }
-  const bool hasReport = m_displayedReport && !m_displayedReport->empty();
-  m_reportLabel->setText(hasReport ? *m_displayedReport : std::string());
-  m_reportLabel->setVisible(hasReport);
-  m_reportLabel->setParticipatesInLayout(hasReport);
 }
 
 void OperationsController::layoutDialog() {
