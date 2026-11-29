@@ -203,7 +203,7 @@ namespace {
   }
 } // namespace
 
-std::string transferMetersText(const luciole::TransferProgress& measured) {
+std::string transferMetersText(const luciole::TransferProgress& measured, bool paused) {
   std::string text;
   const auto add = [&text](const std::string& part) {
     if (part.empty()) {
@@ -219,11 +219,13 @@ std::string transferMetersText(const luciole::TransferProgress& measured) {
   if (!(measured.bytesTotal && *measured.bytesTotal) && measured.total) {
     add(std::format("{} of {} items", measured.completed, measured.total));
   }
-  if (measured.bytesPerSecond && *measured.bytesPerSecond) {
+  if (paused) {
+    add("Paused");
+  } else if (measured.bytesPerSecond && *measured.bytesPerSecond) {
     add(sizeText(*measured.bytesPerSecond) + "/s");
   }
   add(filesText(measured));
-  if (const auto left = remainingText(measured); !left.empty()) {
+  if (const auto left = paused ? std::string() : remainingText(measured); !left.empty()) {
     add(left + " left");
   }
   if (!measured.current.empty()) {
@@ -294,11 +296,16 @@ namespace {
         activity.summary = "Writing to device…";
         return;
       }
-      activity.meters = transferMetersText(measured);
-      activity.state = measured.bytes || measured.completed ? ActivityState::Working : ActivityState::Preparing;
-      activity.summary = std::format(
-          "{} transferred · {} of {} source items", sizeText(measured.bytes), measured.completed, measured.total
-      );
+      activity.canPause = service.canPause();
+      activity.paused = service.paused();
+      // The running row shows the meters line instead of the summary.
+      activity.meters = transferMetersText(measured, activity.paused);
+      activity.state = activity.paused
+          ? ActivityState::Paused
+          : (measured.bytes || measured.completed ? ActivityState::Working : ActivityState::Preparing);
+      activity.summary = (activity.paused ? "Paused · " : "")
+          + std::format("{} transferred · {} of {} source items", sizeText(measured.bytes), measured.completed,
+                        measured.total);
       // A measured byte total divides the job far more finely than item counts, but a fraction only
       // appears once bytes have actually moved.
       if (measured.bytes && measured.bytesTotal && *measured.bytesTotal) {
