@@ -35,17 +35,40 @@ public:
     setPadding(Style::spaceXs, Style::spaceSm);
     setGap(Style::spaceXs + 2.0F);
     const auto literal = [](Label& label) { label.setUseMarkup(false); };
+    // Calls to action (Review, Retry Failed) keep their words.
     const auto button = [&](Button** out, const std::string& text, ActivityAction choice) {
       return ui::button(
           {.out = out,
            .text = text,
            .controlHeight = Style::controlHeightSm,
-           // Cancel stops work, so it stands apart from the row's other actions.
-           .variant = choice == ActivityAction::Cancel ? ButtonVariant::Destructive : ButtonVariant::Default,
+           .variant = ButtonVariant::Default,
+           .onClick = [action, id, choice] { action(id, choice); }}
+      );
+    };
+    // Routine actions are small Ghost icons named by their tooltips, so the row keeps its width for the item name.
+    const auto iconButton = [&](Button** out, const char* glyph, const char* tooltip, ActivityAction choice) {
+      return ui::button(
+          {.out = out,
+           .glyph = glyph,
+           .glyphSize = Style::baseGlyphSize,
+           .controlHeight = Style::controlHeightSm,
+           .variant = ButtonVariant::Ghost,
+           .tooltip = tooltip,
+           .width = Style::controlHeightSm,
            // One button carries both directions; it sends Resume while the job is parked.
-           .onClick = [action, id, choice, paused = m_paused] {
-             action(id, choice == ActivityAction::Pause && *paused ? ActivityAction::Resume : choice);
-           }}
+           .onClick =
+               [action, id, choice, paused = m_paused] {
+                 action(id, choice == ActivityAction::Pause && *paused ? ActivityAction::Resume : choice);
+               },
+           // Cancel stops work, so its glyph stands apart from the row's other actions.
+           .configure =
+               [choice](Button& button) {
+                 if (choice == ActivityAction::Cancel) {
+                   auto palette = Button::defaultPalette(ButtonVariant::Ghost);
+                   palette.normal.label = colorSpecFromRole(ColorRole::Error);
+                   button.setCustomPalette(palette);
+                 }
+               }}
       );
     };
 
@@ -84,7 +107,7 @@ public:
                  .configure = literal}
             ),
             button(&m_retry, "Retry Failed", ActivityAction::Retry),
-            button(&m_details, "Details", ActivityAction::Details)
+            iconButton(&m_details, "info-circle", "Details", ActivityAction::Details)
         )
     );
 
@@ -178,9 +201,10 @@ public:
                  .flexGrow = 1.0F,
                  .configure = literal}
             ),
-            button(&m_footerDetails, "Details", ActivityAction::Details),
-            button(&m_review, "Review", ActivityAction::Review), button(&m_pause, "Pause", ActivityAction::Pause),
-            button(&m_cancel, "Cancel", ActivityAction::Cancel)
+            button(&m_review, "Review", ActivityAction::Review),
+            iconButton(&m_footerDetails, "info-circle", "Details", ActivityAction::Details),
+            iconButton(&m_pause, "player-pause", "Pause", ActivityAction::Pause),
+            iconButton(&m_cancel, "player-stop", "Cancel", ActivityAction::Cancel)
         )
     );
   }
@@ -255,7 +279,8 @@ public:
     setShown(*m_footerDetails, hasFooter);
     setShown(*m_review, hasFooter && activity.canReview);
     setShown(*m_pause, hasFooter && (activity.canPause || activity.paused));
-    m_pause->setText(activity.paused ? "Resume" : "Pause");
+    m_pause->setGlyph(activity.paused ? "player-play" : "player-pause");
+    m_pause->setTooltip(activity.paused ? "Resume" : "Pause");
     setShown(*m_cancel, hasFooter && activity.canCancel);
     if (hasFooter) {
       m_current->setText(activity.currentItem.empty() ? std::string() : "Now: " + activity.currentItem);

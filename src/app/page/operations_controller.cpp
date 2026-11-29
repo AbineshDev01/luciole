@@ -211,20 +211,24 @@ void OperationsController::open() {
   );
   (void)view->sync(activities);
   Button* clear = nullptr;
+  // Clear acts now, on the jobs already finished, so it sits with the header controls rather than in a footer.
+  auto clearButton = ui::button(
+      {.out = &clear,
+       .text = "Clear",
+       .glyph = "clear-all",
+       .glyphSize = Style::baseGlyphSize,
+       .controlHeight = 24.0F,
+       .variant = ButtonVariant::Ghost,
+       .tooltip = "Remove finished operations from the list",
+       .padding = Style::spaceXs,
+       .onClick = [this] { m_hub.clearFinishedActivities(); }}
+  );
   auto root = ui::column(
       {.align = FlexAlign::Stretch},
-      luciole::dialogHeader("File Operations", "progress", [this] { m_page.dismissPopup(); }), std::move(view),
-      ui::separator({}),
-      ui::row(
-          {.justify = FlexJustify::End},
-          ui::button(
-              {.out = &clear,
-               .text = "Clear Finished",
-               .controlHeight = Style::controlHeightSm,
-               .variant = ButtonVariant::Default,
-               .onClick = [this] { m_hub.clearFinishedActivities(); }}
-          )
-      )
+      luciole::dialogHeader(
+          "File Operations", "progress", [this] { m_page.dismissPopup(); }, nullptr, std::move(clearButton)
+      ),
+      std::move(view)
   );
   luciole::applyDialogStyle(*root);
   m_page.showPopup(
@@ -245,6 +249,14 @@ void OperationsController::open() {
     }
   });
   luciole::focusFirstDialogControl(m_page.popupDispatcher());
+  // Opening starts on the rows, not on Clear, which would drop results on a stray Enter.
+  if (m_clear && m_page.popupDispatcher().focusedArea() == m_clear->inputArea()) {
+    (void)m_page.popupDispatcher().cycleTabFocus(false);
+    if (m_page.popupDispatcher().focusedArea() == m_clear->inputArea()
+        || luciole::isDialogClose(m_page.popupDispatcher().focusedArea())) {
+      m_page.popupDispatcher().setFocus(nullptr);
+    }
+  }
   markDirty();
 }
 
