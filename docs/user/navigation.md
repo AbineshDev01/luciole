@@ -8,6 +8,8 @@ The location bar shows clickable folder breadcrumbs. Double-click a breadcrumb o
 
 Home and its descendants use Home as the breadcrumb root. You can still navigate above it.
 
+Suggestions stay asynchronous while you type a network address. An unavailable or unmounted parent does not prevent you from finishing and submitting the address. Suggestions from remote folders keep their URI form, including escaped spaces and other filename bytes.
+
 > [!TIP]
 > Enable **Settings → General → Single-Click Location Bar to Edit** to start editing with one click on the current breadcrumb or unused space.
 
