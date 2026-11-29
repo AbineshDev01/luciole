@@ -30,7 +30,8 @@ public:
           {.out = out,
            .text = text,
            .controlHeight = Style::controlHeightSm,
-           .variant = ButtonVariant::Ghost,
+           // Cancel stops work, so it stands apart from the row's other actions.
+           .variant = choice == ActivityAction::Cancel ? ButtonVariant::Destructive : ButtonVariant::Ghost,
            // One button carries both directions; it sends Resume while the job is parked.
            .onClick = [action, id, choice, paused = m_paused] {
              action(id, choice == ActivityAction::Pause && *paused ? ActivityAction::Resume : choice);
