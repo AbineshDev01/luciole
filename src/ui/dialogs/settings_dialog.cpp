@@ -211,8 +211,8 @@ SettingsDialog::SettingsDialog(
       "All locations can generate thumbnails on mounted shares. Unmounted locations use cached thumbnails."
   );
   addNumber(
-      P::ThumbnailMaxFileMib, "Image/PDF Size Limit", {1, 1024}, "MiB",
-      "Larger images and PDFs get no thumbnail; video and audio are not limited"
+      P::ThumbnailMaxFileMib, "Thumbnail Source Size Limit", {1, 1024}, "MiB",
+      "Larger files get no thumbnail; video and audio are not limited"
   );
   card("Cache");
   addNumber(
