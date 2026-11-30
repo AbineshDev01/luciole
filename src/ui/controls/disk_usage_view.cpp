@@ -227,7 +227,7 @@ public:
     };
     const bool selected = directChildOf(m_view.m_selectedNode) == nodeIdx;
     const bool chartHovered = directChildOf(m_view.m_hoveredNode) == nodeIdx;
-    const Color slotColor = diskUsageSlotColor(palette, static_cast<std::uint8_t>(index % 6), 0);
+    const Color slotColor = diskUsageSlotColor(palette, static_cast<std::uint8_t>(index % kDiskUsageSlotCount), 0);
     RoundedRectStyle swatchStyle;
     swatchStyle.fill = slotColor;
     swatchStyle.radius = kSwatchSize * 0.5F;

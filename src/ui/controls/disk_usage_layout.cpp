@@ -8,9 +8,11 @@
 
 namespace {
   constexpr float kTwoPi = 2.0F * std::numbers::pi_v<float>;
-  constexpr std::uint8_t kSlotCount = 6;
-  constexpr float kTileGap = 2.0F;
-  constexpr float kHeaderStripHeight = 24.0F;
+  constexpr std::uint8_t kSlotCount = luciole::kDiskUsageSlotCount;
+  // Top-level tiles are 3px apart, nested ones 2px; the chart background between them is the only edge.
+  constexpr float kTileGap = 3.0F;
+  constexpr float kNestedTileGap = 2.0F;
+  constexpr float kHeaderStripHeight = 22.0F;
   constexpr float kMinNestedParentWidth = 72.0F;
   constexpr float kMinNestedParentHeight = 56.0F;
   constexpr float kMinSubtileSide = 6.0F;
@@ -120,7 +122,7 @@ namespace {
           cursor += tw;
         }
 
-        const float inset = depth == 0 ? kTileGap * 0.5F : 1.0F;
+        const float inset = (depth == 0 ? kTileGap : kNestedTileGap) * 0.5F;
         const float ix = tx + inset;
         const float iy = ty + inset;
         const float iw = tw - inset * 2.0F;
@@ -128,6 +130,7 @@ namespace {
         const float minSide = depth == 0 ? kMinSubtileSide : kMinNestedSubtileSide;
         if (iw >= minSide && ih >= minSide) {
           const auto& item = items[i];
+          const std::size_t emitted = out.size();
           out.push_back(
               {.nodeIndex = item.nodeIndex,
                .x = ix,
@@ -190,6 +193,7 @@ namespace {
                     tree, std::move(childItems), ix + innerPad, iy + kHeaderStripHeight, innerW, innerH,
                     static_cast<std::uint8_t>(depth + 1), maxDepth, out
                 );
+                out[emitted].container = out.size() > emitted + 1;
               }
             }
           }
@@ -262,24 +266,16 @@ namespace {
 } // namespace
 
 Color luciole::diskUsageSlotColor(const Palette& palette, std::uint8_t colorSlot, std::uint8_t depth) {
-  const std::array<Color, kSlotCount> bases = {
-      palette.primary,          palette.secondary,          palette.tertiary,
-      palette.primaryContainer, palette.secondaryContainer, palette.tertiaryContainer,
-  };
+  const std::array<Color, kSlotCount> bases = {palette.primary, palette.secondary, palette.tertiary};
   const Color base = bases[colorSlot % kSlotCount];
-  if (depth == 0) {
-    return base;
-  }
-  float h = 0.0F;
-  float s = 0.0F;
-  float l = 0.0F;
-  rgbToHsl(base, h, s, l);
-  const bool darkTheme = relativeLuminance(palette.surface) < 0.5F;
-  const float delta = static_cast<float>(std::min<std::uint8_t>(depth, 5)) * 0.055F;
-  const float adjustedL = darkTheme ? std::min(0.78F, l + delta) : std::max(0.24F, l - delta);
-  const float adjustedS =
-      std::clamp(s * (1.0F - static_cast<float>(std::min<std::uint8_t>(depth, 5)) * 0.06F), 0.12F, 1.0F);
-  return hsl(h, adjustedS, adjustedL, 1.0F);
+  // Deeper levels step toward the slot's text color, so a branch stays one color family.
+  const float step = static_cast<float>(std::min<std::uint8_t>(depth, 4)) * 0.07F;
+  return step > 0.0F ? lerpColor(base, diskUsageSlotTextColor(palette, colorSlot), step) : base;
+}
+
+Color luciole::diskUsageSlotTextColor(const Palette& palette, std::uint8_t colorSlot) {
+  const std::array<Color, kSlotCount> text = {palette.onPrimary, palette.onSecondary, palette.onTertiary};
+  return text[colorSlot % kSlotCount];
 }
 
 std::vector<luciole::TreemapRect> luciole::computeTreemapLayout(
