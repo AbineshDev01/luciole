@@ -416,25 +416,25 @@ void SettingsDialog::addViewsPage() {
        {i18n::tr("ui.settings-dialog.columns"), luciole::ViewMode::Miller}},
       i18n::tr("ui.settings-dialog.layout-for-browsing-folders")
   );
-  addBool(
-      P::RememberFolderViews, i18n::tr("ui.settings-dialog.remember-view-and-sort-per-folder"),
-      i18n::tr("ui.settings-dialog.view-and-sort-changes-apply-to")
-  );
   addChoice(
       P::Density, i18n::tr("ui.settings-dialog.density"),
       {{i18n::tr("ui.settings-dialog.compact"), luciole::ViewDensity::Compact},
        {i18n::tr("ui.settings-dialog.comfortable"), luciole::ViewDensity::Comfortable}},
       i18n::tr("ui.settings-dialog.spacing-of-rows-and-items")
   );
-  addBool(
-      P::ShowEmblems, i18n::tr("ui.settings-dialog.link-and-read-only-emblems"),
-      i18n::tr("ui.settings-dialog.badges-on-links-and-read-only")
-  );
   addChoice(
       P::FilenameTruncation, i18n::tr("ui.settings-dialog.long-filenames"),
       {{i18n::tr("ui.settings-dialog.shorten-in-middle"), luciole::FilenameTruncation::Middle},
        {i18n::tr("ui.settings-dialog.shorten-at-end"), luciole::FilenameTruncation::End}},
       i18n::tr("ui.settings-dialog.grid-view-wraps-names-over-two")
+  );
+  addBool(
+      P::RememberFolderViews, i18n::tr("ui.settings-dialog.remember-view-and-sort-per-folder"),
+      i18n::tr("ui.settings-dialog.view-and-sort-changes-apply-to")
+  );
+  addBool(
+      P::ShowEmblems, i18n::tr("ui.settings-dialog.link-and-read-only-emblems"),
+      i18n::tr("ui.settings-dialog.badges-on-links-and-read-only")
   );
   card(i18n::tr("ui.settings-dialog.files"));
   addBool(
@@ -720,7 +720,11 @@ void SettingsDialog::addRow(
 ) {
   auto copy = rowCopy(title, subtitle);
   auto row = ui::row(
-      {.align = FlexAlign::Center, .gap = 8.0F, .paddingV = kRowPaddingV, .minHeight = Style::controlHeight},
+      {.align = FlexAlign::Center,
+       .gap = 8.0F,
+       .paddingV = kRowPaddingV,
+       // Subtitle-less rows (visible columns) stay compact.
+       .minHeight = subtitle.empty() ? 0.0F : Style::controlHeight},
       std::move(copy), std::move(control)
   );
   addSearchRow(row.get(), title, subtitle);
