@@ -132,9 +132,9 @@ namespace {
          overflow      ? i18n::tr("browser.selection-details.too-large-to-total")
              : partial ? i18n::tr("browser.selection-details.at-least-size", "size", size.get())
                        : std::string(size.get())},
-        {i18n::tr("common.owner"), owner.text()},
-        {i18n::tr("common.group"), group.text()},
-        {i18n::tr("common.permissions"), mode.text()},
+        {i18n::tr("common.owner"), owner.text(), luciole::MetadataRole::Owner},
+        {i18n::tr("common.group"), group.text(), luciole::MetadataRole::Group},
+        {i18n::tr("common.permissions"), mode.text(), luciole::MetadataRole::Permissions},
         {i18n::tr("common.location"), location.text()},
         {i18n::tr("common.modified"), modified.text()},
         {i18n::tr("common.accessed"), accessed.text()},
@@ -142,7 +142,8 @@ namespace {
     };
     if (folders) {
       fields.emplace_back(
-          i18n::tr("browser.selection-details.folder-contents"), i18n::tr("browser.selection-details.not-counted")
+          i18n::tr("browser.selection-details.folder-contents"), i18n::tr("browser.selection-details.not-counted"),
+          luciole::MetadataRole::FolderContents
       );
     }
     if (unavailable) {

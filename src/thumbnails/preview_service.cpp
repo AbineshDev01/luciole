@@ -37,6 +37,8 @@ namespace {
   struct TextResult {
     std::string text, message;
     bool error = false;
+    // The preview is ready: it has text, or the file is empty.
+    bool shown = false;
   };
   TextResult readText(const luciole::DirectoryEntry& entry, GCancellable* cancel) {
     using namespace luciole;
@@ -153,11 +155,14 @@ namespace {
     }
     // Preview status labels are short: the view shows them as a badge on the Details card. A file that changed
     // under the listing is a passing state the watcher resolves, not an error.
+    const bool shown = !text.empty() || bytes.empty();
     return {
         std::move(text),
         truncated           ? i18n::tr("thumbnails.preview-service.truncated")
             : bytes.empty() ? i18n::tr("thumbnails.preview-service.empty")
-                            : ""
+                            : "",
+        false,
+        shown,
     };
   }
 } // namespace
@@ -228,9 +233,8 @@ struct luciole::PreviewService::State : std::enable_shared_from_this<State> {
           if (state->alive && work.serial == state->serial && text) {
             state->view.text = text->text;
             state->view.message = text->message;
-            const bool shown = !text->text.empty() || text->message == i18n::tr("thumbnails.preview-service.empty");
             state->view.status = text->error ? PreviewStatus::Error
-                : shown                      ? PreviewStatus::Ready
+                : text->shown                ? PreviewStatus::Ready
                                              : PreviewStatus::Unavailable;
             state->notify();
           }

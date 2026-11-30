@@ -531,12 +531,6 @@ namespace luciole::transfer {
             "cancelled", cancelled
         );
       }
-      // The summary text before its first placeholder identifies a summary in any language.
-      static bool isSummary(std::string_view message) {
-        const auto summary = i18n::tr("operations.transfer-staging.merge-summary");
-        const auto prefix = std::string_view(summary).substr(0, summary.find('{'));
-        return !prefix.empty() && message.starts_with(prefix);
-      }
     };
 
     TransferResult merge(Node& node, int destination, TransferAction action, Work& work, const struct stat& existing) {
@@ -688,6 +682,7 @@ namespace luciole::transfer {
                                                           : Skipped;
       result.retryable = result.retryable || (!node.merging && result.outcome == Failed);
       if (!result.error) {
+        node.mergeSummary = true;
         result.error = FileError{
             .kind = FileErrorKind::Other,
             .message = counts.summary(),
@@ -826,13 +821,14 @@ namespace luciole::transfer {
       if (result.outcome == TransferOutcome::Copied || result.outcome == TransferOutcome::Moved) {
         node.result.outcome = result.outcome = TransferOutcome::Partial;
         node.result.error = result.error = partialChild.error;
+        node.mergeSummary = false;
         node.result.retryable = result.retryable = false;
       } else if (result.outcome == TransferOutcome::Partial) {
         node.result.retryable = result.retryable = false;
         if (partialChild.error) {
           if (!node.result.error) {
             node.result.error = partialChild.error;
-          } else if (MergeCounts::isSummary(node.result.error->message)) {
+          } else if (node.mergeSummary) {
             MergeCounts counts;
             for (const auto& committed : result.children) {
               counts.add(committed.outcome);
@@ -881,6 +877,7 @@ namespace luciole::transfer {
             i18n::tr("operations.transfer-staging.destination-folder-changed-start-new-transfer")
         );
       }
+      node.mergeSummary = false;
       if (node.merging) {
         const auto existing = info(destination.get(), node.source.name);
         // The child destination retains the original merge target's identity.
@@ -906,10 +903,12 @@ namespace luciole::transfer {
               .message = i18n::tr("operations.transfer-staging.transfer-cancelled-completed-child-transfers-remain")
           }
       };
+      node.mergeSummary = false;
     } catch (const std::exception&) {
       node.result = {
           node.source.location, node.merging ? TransferOutcome::Partial : TransferOutcome::Failed, currentFileError()
       };
+      node.mergeSummary = false;
     }
     node.source.parent = Fd{};
     node.attempted = true;

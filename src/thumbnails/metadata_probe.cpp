@@ -89,21 +89,27 @@ namespace {
   }
   luciole::MetadataFields commonFields(GFileInfo* info) {
     luciole::MetadataFields fields;
-    for (const auto& [attribute, label] :
-         {std::pair{G_FILE_ATTRIBUTE_OWNER_USER, "common.owner"},
-          std::pair{G_FILE_ATTRIBUTE_OWNER_GROUP, "common.group"}}) {
+    struct Account {
+      const char* attribute;
+      const char* labelKey;
+      luciole::MetadataRole role;
+    };
+    for (const auto& [attribute, label, role] :
+         {Account{G_FILE_ATTRIBUTE_OWNER_USER, "common.owner", luciole::MetadataRole::Owner},
+          Account{G_FILE_ATTRIBUTE_OWNER_GROUP, "common.group", luciole::MetadataRole::Group}}) {
       if (g_file_info_get_attribute_type(info, attribute) == G_FILE_ATTRIBUTE_TYPE_STRING) {
         const char* text = g_file_info_get_attribute_string(info, attribute);
         if (text && *text) {
           const luciole::GString valid(g_utf8_make_valid(text, -1));
-          fields.push_back({i18n::tr(label), valid.get(), false});
+          fields.push_back({i18n::tr(label), valid.get(), false, false, role});
         }
       }
     }
     if (g_file_info_get_attribute_type(info, G_FILE_ATTRIBUTE_UNIX_MODE) == G_FILE_ATTRIBUTE_TYPE_UINT32) {
       fields.push_back(
           {i18n::tr("common.permissions"),
-           std::format("{:04o}", g_file_info_get_attribute_uint32(info, G_FILE_ATTRIBUTE_UNIX_MODE) & 07777U), false}
+           std::format("{:04o}", g_file_info_get_attribute_uint32(info, G_FILE_ATTRIBUTE_UNIX_MODE) & 07777U), false,
+           false, luciole::MetadataRole::Permissions}
       );
     }
     for (const auto& [attribute, label] :

@@ -213,20 +213,20 @@ void PropertiesController::syncMetadata() {
   }
   auto fields = m_multiple ? luciole::MetadataFields{} : m_metadata.fields();
   if (m_multiple) {
-    for (const auto& [label, value] : m_selectionMetadata.fields()) {
-      fields.push_back({label, value, false});
+    for (const auto& fact : m_selectionMetadata.fields()) {
+      fields.push_back({fact.label, fact.value, false, false, fact.role});
     }
   }
   if (m_job) {
     const auto& snapshot = m_job->service<luciole::PermissionService>().snapshot();
     if (snapshot.info && snapshot.info->current) {
       const auto& info = *snapshot.info;
-      const auto replace = [&](std::string label, std::string value) {
-        const auto found = std::ranges::find(fields, label, &luciole::MetadataField::label);
+      const auto replace = [&](luciole::MetadataRole role, std::string label, std::string value) {
+        const auto found = std::ranges::find(fields, role, &luciole::MetadataField::role);
         if (found != fields.end()) {
           found->value = std::move(value);
         } else {
-          fields.push_back({std::move(label), std::move(value), false});
+          fields.push_back({std::move(label), std::move(value), false, false, role});
         }
       };
       if (!snapshot.multiple || !m_selectionMetadata.busy()) {
@@ -236,7 +236,7 @@ void PropertiesController::syncMetadata() {
         };
         const auto mixed = [] { return i18n::tr("app.properties-controller.mixed"); };
         replace(
-            i18n::tr("common.owner"),
+            luciole::MetadataRole::Owner, i18n::tr("common.owner"),
             withUnknown(
                 snapshot.mixedOwner          ? mixed()
                     : info.ownerName.empty() ? std::to_string(info.owner)
@@ -244,7 +244,7 @@ void PropertiesController::syncMetadata() {
             )
         );
         replace(
-            i18n::tr("common.group"),
+            luciole::MetadataRole::Group, i18n::tr("common.group"),
             withUnknown(
                 snapshot.mixedGroup          ? mixed()
                     : info.groupName.empty() ? std::to_string(info.group)
@@ -252,16 +252,14 @@ void PropertiesController::syncMetadata() {
             )
         );
         replace(
-            i18n::tr("common.permissions"),
+            luciole::MetadataRole::Permissions, i18n::tr("common.permissions"),
             withUnknown(snapshot.mixedMode ? mixed() : std::format("{:04o}", info.mode & 07777U))
         );
       }
     }
   }
   if (m_folderTotals) {
-    std::erase_if(fields, [label = i18n::tr("browser.selection-details.folder-contents")](const auto& field) {
-      return field.label == label;
-    });
+    std::erase_if(fields, [](const auto& field) { return field.role == luciole::MetadataRole::FolderContents; });
     if (m_driveRoot) {
       m_folderTotals->setFreeSpace(driveFreeSpace());
     }
