@@ -55,7 +55,7 @@ build m=mode: (_ensure-configured m)
 
 [arg("m", pattern="debug|release|asan")]
 run m=mode: (build m)
-    LUCIOLE_ASSETS_DIR="$PWD/assets" LUCIOLE_LIBRARY_ASSETS_DIR="$PWD/lib/assets" ./build-$1/luciole
+    ./build-$1/luciole
 
 [arg("m", pattern="debug|release|asan")]
 test m=mode *args: (_ensure-configured m)

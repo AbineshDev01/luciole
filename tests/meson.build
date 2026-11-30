@@ -1,8 +1,6 @@
 # Each test builds tests/<name>_test.cpp (dashes become underscores) with the
 # shared library identity, asset roots and English catalog setup, and links only the modules it exercises.
 gio_env = ['G_DEBUG=fatal-warnings', 'GIO_USE_VFS=local']
-assets_env = ['LUCIOLE_ASSETS_DIR=' + (meson.project_source_root() / 'assets'),
-  'LUCIOLE_LIBRARY_ASSETS_DIR=' + (meson.project_source_root() / 'lib/assets')]
 source_root_arg = '-DLUCIOLE_SOURCE_ROOT="' + meson.project_source_root() + '"'
 python = import('python').find_installation('python3')
 # The launcher suite starts its own private bus, never the desktop session bus.
@@ -128,5 +126,4 @@ endforeach
 test('headless-cli', python,
   args: [files('cli_test.py'), app, meson.project_version()],
   timeout: 30,
-  env: assets_env,
 )

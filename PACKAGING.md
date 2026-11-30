@@ -157,13 +157,11 @@ Ship the fonts directory and its license together. No AppStream/metainfo file, m
 
 ### Asset lookup and staging
 
-The configured `<prefix>/<datadir>/luciole/assets` path is compiled into the binary. `LUCIOLE_ASSETS_DIR` overrides it for the translations and `LUCIOLE_LIBRARY_ASSETS_DIR` for the fonts; an invalid override is an error. `DESTDIR` does not change compiled paths.
+Luciole looks for its assets (translations and fonts) in this order:
 
-For a source-tree smoke test:
-
-```sh
-LUCIOLE_ASSETS_DIR="$PWD/assets" LUCIOLE_LIBRARY_ASSETS_DIR="$PWD/lib/assets" ./build-package/luciole
-```
+1. `LUCIOLE_APP_ASSETS_DIR` for the translations and `LUCIOLE_LIBRARY_ASSETS_DIR` for the fonts. An invalid override logs a warning and the search continues.
+2. `assets/` beside the resolved executable, then in its parent directory. A source-tree build such as `./build-package/luciole` therefore uses the checkout's `assets/` and `lib/assets/` unaided.
+3. `<prefix>/<datadir>/luciole/assets`, compiled into the binary. `DESTDIR` does not change it.
 
 A staged-install smoke test must point to its staged assets. Remove development overrides from installed launchers and verify that the final installation resolves its assets unaided.
 
