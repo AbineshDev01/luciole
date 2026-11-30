@@ -17,7 +17,6 @@
 #include <algorithm>
 #include <array>
 #include <format>
-#include <limits>
 #include <string>
 #include <utility>
 
@@ -191,13 +190,11 @@ namespace {
       m_parent->setMaxWidth(nameWidth);
       m_background->arrange(renderer, {0, 0, width(), height()});
       m_row->arrange(renderer, {0, 0, width(), height()});
-      updateContentSpan();
     }
 
   public:
     void setThumbnailVisible(bool visible) { m_icon->setThumbnailVisible(visible); }
     void releaseFile(Renderer& renderer) { m_icon->releaseFile(renderer); }
-    bool contentContains(float x) const { return x >= m_contentStart && x <= m_contentEnd; }
     LayoutRect nameSceneRect() const {
       float x = 0.0F;
       float y = 0.0F;
@@ -206,7 +203,7 @@ namespace {
       if (m_miller) {
         float rowX = 0.0F;
         float rowY = 0.0F;
-        Node::absolutePosition(this, rowX, rowY);
+        Node::absolutePosition(m_row, rowX, rowY);
         const float arrowReserve = m_arrow->visible() ? (m_arrow->width() + Style::spaceSm) : 0.0F;
         if (Style::rtl()) {
           const float leftEdge = rowX + Style::spaceSm + arrowReserve;
@@ -216,7 +213,7 @@ namespace {
             w = rightEdge - leftEdge;
           }
         } else {
-          const float rightEdge = rowX + width() - Style::spaceSm - arrowReserve;
+          const float rightEdge = rowX + m_row->width() - Style::spaceSm - arrowReserve;
           if (rightEdge > x) {
             w = rightEdge - x;
           }
@@ -226,21 +223,6 @@ namespace {
     }
 
   private:
-    void updateContentSpan() {
-      constexpr float kContentSlack = 4.0F;
-      const float columnLeft = m_row->x() + m_nameColumn->x();
-      const float iconLeft = m_row->x() + m_icon->x();
-      float start = std::min(iconLeft, columnLeft);
-      float end = std::max(iconLeft + m_icon->width(), columnLeft + m_nameColumn->width());
-      if (m_treePrefix->visible() && m_expander->visible()) {
-        const float expanderLeft = m_row->x() + m_treePrefix->x() + m_expander->x();
-        start = std::min(start, expanderLeft);
-        end = std::max(end, expanderLeft + m_expander->width());
-      }
-      m_contentStart = start - kContentSlack;
-      m_contentEnd = end + kContentSlack;
-    }
-
     Box* m_background = nullptr;
     Flex* m_row = nullptr;
     Flex* m_treePrefix = nullptr;
@@ -257,9 +239,6 @@ namespace {
     luciole::DetailsColumns m_columns;
     luciole::DetailsColumnOrder m_columnOrder = luciole::kDefaultDetailsColumnOrder;
     luciole::DetailsColumnOrder m_appliedColumnOrder = luciole::kDefaultDetailsColumnOrder;
-    // Row-local x span of the expander, icon and name column; the detail columns act as empty space.
-    float m_contentStart = 0.0F;
-    float m_contentEnd = std::numeric_limits<float>::max();
   };
 
   // Adapted from Noctalia's FileEntryTile without its picker or thumbnail service.
@@ -749,32 +728,11 @@ bool luciole::FileViewAdapter::areaSelectionCurrent() const {
   return m_areaSelection && model.snapshot().generation == m_areaGeneration && model.rows() == m_areaRows;
 }
 
-bool luciole::FileViewAdapter::itemHitTest(std::size_t index, float x, float y, float width, float height) const {
-  const auto& model = m_browser.model();
-  if (index >= model.rows().size()) {
-    return true;
-  }
-  const auto id = model.rows()[index];
-  // A selected item is draggable wherever its selection color is drawn.
-  if (m_columnActive && model.selection().selected.contains(id)) {
-    return true;
-  }
-  if (m_mode != ViewMode::Grid) {
-    for (const auto& [tile, state] : m_tiles) {
-      if (state.entry == id) {
-        return static_cast<const FileRow*>(tile)->contentContains(x);
-      }
-    }
-    return true;
-  }
-  const auto metrics = gridMetrics(m_gridIconSize, m_presentation, false);
-  const float iconLeft = (width - m_gridIconSize) * 0.5F;
-  const bool icon = x >= iconLeft - 4
-      && x <= iconLeft + m_gridIconSize + 4
-      && y >= metrics.inset - 4
-      && y <= metrics.inset + m_gridIconSize + 4;
-  const bool label = x >= metrics.inset && x <= width - metrics.inset && y >= metrics.nameTop && y <= height - 4;
-  return icon || label;
+bool luciole::FileViewAdapter::itemHitTest(std::size_t, float x, float y, float width, float height) const {
+  // Row and tile padding stay empty space, like the list's side insets, so an area selection can start there.
+  const float inset =
+      m_mode == ViewMode::Grid ? gridMetrics(m_gridIconSize, m_presentation, false).inset : Style::spaceSm;
+  return x >= inset && x <= width - inset && (m_mode != ViewMode::Grid || (y >= inset && y <= height - inset));
 }
 
 void luciole::FileViewAdapter::onActivate(std::size_t index) {

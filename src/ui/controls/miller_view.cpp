@@ -204,8 +204,9 @@ void MillerView::synchronize() {
         )
     );
     grid->scrollView().setReserveScrollbarGutter(true);
-    grid->scrollView().setViewportPaddingH(4);
+    grid->scrollView().setViewportPaddingH(0);
     grid->scrollView().setViewportPaddingV(4);
+    grid->setContentInsetH(luciole::fileListInset(true));
     grid->focusArea()->setRetainsFocusOnPointerRelease(true);
     grid->focusArea()->setTextInputClient(textInputClient);
     grid->focusArea()->setOnFocusGain([this, id] {

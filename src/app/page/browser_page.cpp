@@ -2870,7 +2870,7 @@ void BrowserPage::layoutFrame(Renderer& renderer) {
       details && !m_paneHeader->visible() ? 0.0F : Style::radiusMd, luciole::kSideListPadding, 0.0F,
       luciole::kSideListPadding
   );
-  m_filePane->setPadding(details ? 0.0F : Style::spaceSm, Style::spaceSm, Style::spaceSm, Style::spaceSm);
+  m_filePane->setPadding(details ? 0.0F : Style::spaceSm, 0.0F, Style::spaceSm, 0.0F);
   m_root->arrange(
       renderer, LayoutRect{0, 0, static_cast<float>(m_surface->width()), static_cast<float>(m_surface->height())}
   );
@@ -3221,6 +3221,7 @@ std::unique_ptr<Flex> BrowserPage::buildFilePane() {
            .flexGrow = 1.0F,
            .configure = [this](VirtualGridView& list) {
              list.scrollView().setReserveScrollbarGutter(true);
+             list.setContentInsetH(luciole::fileListInset(false));
              list.focusArea()->setRetainsFocusOnPointerRelease(true);
              list.focusArea()->setTextInputClient(&m_fileKeys);
              list.focusArea()->setOnFocusGain([this] {

@@ -12,6 +12,7 @@
 #include "render/scene/input_area.h"
 #include "render/scene/input_dispatcher.h"
 #include "ui/browser/file_view.h"
+#include "ui/browser/file_view_metrics.h"
 #include "ui/builders.h"
 #include "ui/controls/separator.h"
 #include "ui/palette.h"
@@ -86,7 +87,7 @@ std::unique_ptr<Flex> DetailsHeaderController::buildHeader() {
     );
   }
   return ui::column(
-      {.out = &m_listHeader, .align = FlexAlign::Stretch},
+      {.out = &m_listHeader, .align = FlexAlign::Stretch, .paddingH = luciole::fileListInset(false)},
       ui::row(
           {.align = FlexAlign::Center,
            .paddingV = Style::radiusMd,
@@ -428,7 +429,9 @@ bool DetailsHeaderController::layoutColumns(bool miller) {
   }
   m_detailsOffset = std::clamp(m_detailsOffset, 0.0F, std::max(0.0F, columns.contentWidth - viewport));
   m_listAdapter.setDetailsColumns(columns);
-  fileList->setHorizontalOverflow(list ? columns.contentWidth : 0.0F, list ? m_detailsOffset : 0.0F);
+  fileList->setHorizontalOverflow(
+      list ? columns.contentWidth + 2.0F * luciole::fileListInset(false) : 0.0F, list ? m_detailsOffset : 0.0F
+  );
   if (columnsChanged) {
     fileList->notifyDataChanged();
   }
