@@ -185,11 +185,14 @@ struct luciole::SelectionDetailsService::State : std::enable_shared_from_this<St
         [self = shared_from_this(), serial = serial](auto reply) {
           self->running = false;
           if (self->alive && serial == self->serial) {
-            self->fields = reply ? std::move(*reply)
-                                 : SelectionFacts{
-                                       {i18n::tr("browser.selection-details.status"),
-                                        i18n::tr("browser.selection-details.metadata-unavailable")}
-                                   };
+            if (reply) {
+              self->fields = std::move(*reply);
+            } else {
+              self->fields = {
+                  {i18n::tr("browser.selection-details.status"),
+                   i18n::tr("browser.selection-details.metadata-unavailable")}
+              };
+            }
             if (self->changed) {
               self->changed();
             }
