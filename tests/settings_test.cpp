@@ -1484,6 +1484,13 @@ namespace {
     std::filesystem::remove(fixture.paths().overrides);
     std::filesystem::create_symlink(baseTarget, fixture.paths().overrides);
     TEST_CHECK(second.saveOverrides(show) == State::NotCommitted && read(baseTarget) == baseContent);
+    // A writable symlinked settings.toml (dotfiles) is saved at its target and stays a link.
+    std::filesystem::remove(fixture.paths().overrides);
+    fixture.write("dotfiles-settings.toml", "");
+    const auto dotfile = fixture.directory / "dotfiles-settings.toml";
+    std::filesystem::create_symlink(dotfile, fixture.paths().overrides);
+    TEST_CHECK(second.saveOverrides(show) == State::Durable);
+    TEST_CHECK(std::filesystem::is_symlink(fixture.paths().overrides) && read(dotfile).contains("show_hidden = true"));
     std::filesystem::remove(fixture.paths().overrides);
     const std::array invalidEdits{luciole::OverrideEdit{Preference::SortBy, static_cast<luciole::SortField>(99)}};
     TEST_CHECK(
