@@ -348,6 +348,10 @@ void SettingsDialog::addAppearancePage(bool compositorSupportsSSD) {
       i18n::tr("ui.settings-dialog.even-with-single-tab")
   );
   addBool(
+      P::CenterTabs, i18n::tr("ui.settings-dialog.center-tabs"),
+      i18n::tr("ui.settings-dialog.group-tabs-in-middle-of-tab")
+  );
+  addBool(
       P::AlwaysShowStatusBar, i18n::tr("ui.settings-dialog.always-show-status-bar"),
       i18n::tr("ui.settings-dialog.item-count-and-free-space-even")
   );

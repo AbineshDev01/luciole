@@ -434,6 +434,14 @@ namespace {
     TEST_CHECK(!luciole::validateConfigFile(fixture.paths().base).empty());
   }
 
+  void testCenterTabs() {
+    Fixture fixture;
+    luciole::ConfigService settings(fixture.paths());
+    TEST_CHECK(settings.reload() && !settings.settings().browser.centerTabs);
+    fixture.write("config.toml", "[browser]\ncenter_tabs = true\n");
+    TEST_CHECK(settings.reload() && settings.settings().browser.centerTabs);
+  }
+
   void testSchemaAndDiagnostics() {
     Fixture fixture;
     fixture.write(
@@ -1892,6 +1900,7 @@ int main() {
     testSingleWindowPreference();
     testMillerSettings();
     testMillerParents();
+    testCenterTabs();
     testUnknownSettings();
     testLayersAndReload();
     testFilesAndLimits();

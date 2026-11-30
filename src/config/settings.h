@@ -36,6 +36,7 @@ namespace luciole {
     bool showHidden = false;
     bool showBackups = true;
     bool alwaysShowTabBar = true;
+    bool centerTabs = false;
     bool alwaysShowStatusBar = false;
     bool compactMenus = true;
     bool contextMenuIcons = true;
@@ -117,6 +118,7 @@ namespace luciole {
     ShowHidden,
     ShowBackups,
     AlwaysShowTabBar,
+    CenterTabs,
     AlwaysShowStatusBar,
     CompactMenus,
     ContextMenuIcons,
@@ -234,6 +236,7 @@ namespace luciole {
     static constexpr PreferenceKey<bool> ShowHidden{Id::ShowHidden};
     static constexpr PreferenceKey<bool> ShowBackups{Id::ShowBackups};
     static constexpr PreferenceKey<bool> AlwaysShowTabBar{Id::AlwaysShowTabBar};
+    static constexpr PreferenceKey<bool> CenterTabs{Id::CenterTabs};
     static constexpr PreferenceKey<bool> AlwaysShowStatusBar{Id::AlwaysShowStatusBar};
     static constexpr PreferenceKey<bool> CompactMenus{Id::CompactMenus};
     static constexpr PreferenceKey<bool> ContextMenuIcons{Id::ContextMenuIcons};
