@@ -875,6 +875,17 @@ void BrowserPage::pointer(const PointerEvent& event) {
       }
       return;
     }
+    if (m_connection.lastKeyboardSurface() != m_surface->wlSurface()
+        && !popupOwns(m_connection.lastKeyboardSurface())) {
+      const std::weak_ptr<int> lifetime = m_lifetime;
+      m_connection.extension<luciole::DesktopIntegration>().requestActivation(
+          event.surface, event.serial, {}, [this, lifetime](const std::string& token) {
+            if (!lifetime.expired() && m_surface != nullptr && !token.empty()) {
+              m_connection.extension<luciole::DesktopIntegration>().activate(token, m_surface->wlSurface());
+            }
+          }
+      );
+    }
   }
   auto* input = event.surface == m_surface->wlSurface()                           ? &dispatcher()
       : m_popupSurface != nullptr && event.surface == m_popupSurface->wlSurface() ? &m_popupDispatcher
