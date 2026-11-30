@@ -2735,6 +2735,8 @@ void BrowserPage::prepareFrame(bool, bool layout) {
     UiPhaseScope phase(UiPhase::Layout);
     buildScene();
   }
+  // Settings may change the view mode or restart columns, which the steps below apply in this same frame.
+  m_settingsController.onFrame();
   if (std::exchange(m_restartMiller, false) && m_miller.enabled()) {
     m_renameController.commitOrCancelInline();
     m_browser.duplicateFrom(m_miller.active());
@@ -2805,7 +2807,6 @@ void BrowserPage::prepareFrame(bool, bool layout) {
     }
   }
   m_operations.onFrame();
-  m_settingsController.onFrame();
   m_sidebar.onFrame();
   m_mountController.onFrame();
   m_archiveController.onFrame();
