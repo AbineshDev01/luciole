@@ -17,6 +17,7 @@ namespace {
   constexpr float kMinNestedSubtileSide = 14.0F;
   constexpr float kOtherThreshold = 0.005F;
   constexpr float kRingGap = 1.5F;
+  constexpr float kMinSectorArc = 5.0F;
   constexpr float kMinSectorAngle = 0.012F;
 
   struct LayoutItem {
@@ -365,40 +366,63 @@ luciole::SunburstLayout luciole::computeSunburstLayout(
 
   // Adaptive + weighted rings: divide the radial span only across visible depths. Inner rings get more thickness,
   // and a ring that covers little of the circle (files end at their own depth) gives its room to fuller ones.
-  const std::size_t usedRings = static_cast<std::size_t>(maxSeenDepth) + 1U;
+  // Dropping slivers can empty or thin out rings, so the radii are recomputed until the kept set settles.
   const float totalSpan = layout.maxRadius - layout.hubRadius;
-  std::vector<float> coverage(usedRings, 0.0F);
-  for (const auto& s : layout.sectors) {
-    coverage[s.depth] += s.sweepAngle / kTwoPi;
-  }
-  std::vector<float> weights(usedRings);
-  float weightSum = 0.0F;
-  float weight = 1.0F;
-  for (std::size_t d = 0; d < usedRings; ++d) {
-    weights[d] = weight * (0.25F + 0.75F * std::min(coverage[d], 1.0F));
-    weightSum += weights[d];
-    weight *= 0.78F;
-  }
-
-  std::vector<float> innerR(usedRings);
-  std::vector<float> outerR(usedRings);
-  float cursor = layout.hubRadius;
-  for (std::size_t d = 0; d < usedRings; ++d) {
-    const float band = (weights[d] / weightSum) * totalSpan;
-    innerR[d] = cursor + kRingGap;
-    outerR[d] = cursor + band;
-    cursor += band;
-  }
-
-  std::erase_if(layout.sectors, [&](SunburstSector& s) {
-    const std::size_t d = s.depth;
-    if (d >= usedRings || outerR[d] <= innerR[d]) {
-      return true;
+  std::size_t usedRings = static_cast<std::size_t>(maxSeenDepth) + 1U;
+  std::vector<float> innerR;
+  std::vector<float> outerR;
+  for (int pass = 0; pass < 4 && !layout.sectors.empty(); ++pass) {
+    std::vector<float> coverage(usedRings, 0.0F);
+    for (const auto& s : layout.sectors) {
+      coverage[s.depth] += s.sweepAngle / kTwoPi;
     }
-    s.innerRadius = innerR[d];
-    s.outerRadius = outerR[d];
-    return false;
-  });
+    std::vector<float> weights(usedRings);
+    float weightSum = 0.0F;
+    float weight = 1.0F;
+    for (std::size_t d = 0; d < usedRings; ++d) {
+      weights[d] = weight * (0.25F + 0.75F * std::min(coverage[d], 1.0F));
+      weightSum += weights[d];
+      weight *= 0.78F;
+    }
+    innerR.assign(usedRings, 0.0F);
+    outerR.assign(usedRings, 0.0F);
+    float cursor = layout.hubRadius;
+    for (std::size_t d = 0; d < usedRings; ++d) {
+      const float band = (weights[d] / weightSum) * totalSpan;
+      innerR[d] = cursor + kRingGap;
+      outerR[d] = cursor + band;
+      cursor += band;
+    }
+
+    // Sectors are in pre-order, so a dropped sector's descendants follow it with a greater depth.
+    std::optional<std::uint8_t> droppedDepth;
+    const auto before = layout.sectors.size();
+    std::erase_if(layout.sectors, [&](const SunburstSector& s) {
+      if (droppedDepth && s.depth > *droppedDepth) {
+        return true;
+      }
+      droppedDepth.reset();
+      const std::size_t d = s.depth;
+      // A sliver narrower than a few pixels at mid-ring is only border lines: skip it and everything inside it.
+      if (outerR[d] <= innerR[d] || s.sweepAngle * (innerR[d] + outerR[d]) * 0.5F < kMinSectorArc) {
+        droppedDepth = s.depth;
+        return true;
+      }
+      return false;
+    });
+    if (layout.sectors.size() == before) {
+      break;
+    }
+    std::uint8_t deepest = 0;
+    for (const auto& s : layout.sectors) {
+      deepest = std::max(deepest, s.depth);
+    }
+    usedRings = static_cast<std::size_t>(deepest) + 1U;
+  }
+  for (auto& s : layout.sectors) {
+    s.innerRadius = innerR[s.depth];
+    s.outerRadius = outerR[s.depth];
+  }
   return layout;
 }
 

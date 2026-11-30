@@ -289,11 +289,11 @@ luciole::DiskUsageView::DiskUsageView(FileIconCache& icons, DiskUsageChartMode i
   addChild(std::move(focusArea));
 
   auto modeSwitch = std::make_unique<Segmented>();
-  modeSwitch->addOption(i18n::tr("ui.disk-usage-view.treemap"), "chart-treemap");
   modeSwitch->addOption(i18n::tr("ui.disk-usage-view.sunburst"), "chart-donut");
-  modeSwitch->setSelectedIndex(initialMode == DiskUsageChartMode::Sunburst ? 1U : 0U);
+  modeSwitch->addOption(i18n::tr("ui.disk-usage-view.treemap"), "chart-treemap");
+  modeSwitch->setSelectedIndex(initialMode == DiskUsageChartMode::Treemap ? 1U : 0U);
   modeSwitch->setOnChange([this](std::size_t idx) {
-    const auto mode = idx == 1U ? DiskUsageChartMode::Sunburst : DiskUsageChartMode::Treemap;
+    const auto mode = idx == 1U ? DiskUsageChartMode::Treemap : DiskUsageChartMode::Sunburst;
     m_chart->setMode(mode);
     if (m_callbacks.chartModeChanged) {
       m_callbacks.chartModeChanged(mode);
