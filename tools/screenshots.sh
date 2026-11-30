@@ -143,7 +143,7 @@ env -i PATH="$PATH" WAYLAND_DISPLAY="$parent" HOME="$home" \
   XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/run" \
   XDG_DATA_DIRS="$real_data:/usr/local/share:/usr/share" GSETTINGS_BACKEND=keyfile GVFS_DISABLE_FUSE=1 \
   SHOTS_INNER=1 SHOTS_TMP="$tmp" SHOTS_OUT="$out" SHOTS_BIN="$bin" \
-  PAUSE="$PAUSE" RADIUS="$RADIUS" \
+  PAUSE="$PAUSE" RADIUS="$RADIUS" LUCIOLE_ASSETS_DIR="$root/assets" LUCIOLE_LIBRARY_ASSETS_DIR="$root/lib/assets" \
   dbus-run-session -- bash -c '
     umbriel -c "'"$tmp"'/umbriel.toml" -s "'"$0"'"
   ' || true # killed by the driver on exit, so its status says nothing

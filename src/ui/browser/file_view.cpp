@@ -6,6 +6,7 @@
 #include "core/log.h"
 #include "fs/entry_access.h"
 #include "fs/gio_ptr.h"
+#include "i18n/i18n.h"
 #include "model/details_columns.h"
 #include "render/animation/animation_manager.h"
 #include "ui/browser/file_icon.h"
@@ -27,16 +28,16 @@ namespace {
 
   std::string modifiedTime(std::optional<std::uint64_t> seconds, const char* format) {
     if (!seconds || *seconds > static_cast<std::uint64_t>(G_MAXINT64)) {
-      return "Unknown";
+      return i18n::tr("common.unknown");
     }
     const std::unique_ptr<GDateTime, decltype(&g_date_time_unref)> date(
         g_date_time_new_from_unix_local(static_cast<gint64>(*seconds)), &g_date_time_unref
     );
     if (!date) {
-      return "Unknown";
+      return i18n::tr("common.unknown");
     }
     const luciole::GString text(g_date_time_format(date.get(), format));
-    return text ? text.get() : "Unknown";
+    return text ? text.get() : i18n::tr("common.unknown");
   }
 
   std::string fileSize(const luciole::DirectoryEntry& entry) {
@@ -51,7 +52,7 @@ namespace {
       }
       size = unit == 0 ? std::format("{} B", *entry.size) : std::format("{:.1f} {}", value, units[unit]);
     } else if (entry.type != luciole::FileType::Directory) {
-      size = "Unknown";
+      size = i18n::tr("common.unknown");
     }
     return size;
   }

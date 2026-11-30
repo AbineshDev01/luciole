@@ -140,6 +140,7 @@ With relative `datadir=share`, Meson installs:
 <prefix>/share/luciole/assets/fonts/noctalia-tabler.ttf
 <prefix>/share/luciole/assets/fonts/tabler.json
 <prefix>/share/luciole/assets/fonts/tabler-icons-license.txt
+<prefix>/share/luciole/assets/translations/*.json
 <prefix>/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service
 <prefix>/share/dbus-1/services/org.freedesktop.impl.portal.desktop.luciole.service
 <prefix>/share/xdg-desktop-portal/portals/luciole.portal
@@ -156,12 +157,12 @@ Ship the fonts directory and its license together. No AppStream/metainfo file, m
 
 ### Asset lookup and staging
 
-The configured `<prefix>/<datadir>/luciole/assets` path is compiled into the binary. `LUCIOLE_ASSETS_DIR` overrides it; an invalid override is an error. `DESTDIR` does not change compiled paths.
+The configured `<prefix>/<datadir>/luciole/assets` path is compiled into the binary. `LUCIOLE_ASSETS_DIR` overrides it for the translations and `LUCIOLE_LIBRARY_ASSETS_DIR` for the fonts; an invalid override is an error. `DESTDIR` does not change compiled paths.
 
 For a source-tree smoke test:
 
 ```sh
-LUCIOLE_ASSETS_DIR="$PWD/lib/assets" ./build-package/luciole
+LUCIOLE_ASSETS_DIR="$PWD/assets" LUCIOLE_LIBRARY_ASSETS_DIR="$PWD/lib/assets" ./build-package/luciole
 ```
 
 A staged-install smoke test must point to its staged assets. Remove development overrides from installed launchers and verify that the final installation resolves its assets unaided.

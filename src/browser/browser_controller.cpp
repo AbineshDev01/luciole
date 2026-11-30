@@ -4,6 +4,7 @@
 #include "browser/folder_views.h"
 #include "browser/location_presentation.h"
 #include "fs/file_query.h"
+#include "i18n/i18n.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -53,7 +54,7 @@ luciole::BrowserController::BrowserController(
       const auto callback = m_fileActivated;
       callback(target);
     } else {
-      showMessage("Opening files is not available yet.");
+      showMessage(i18n::tr("browser.browser-controller.opening-files-not-available-yet"));
     }
   };
   m_defaultSort = sort;
@@ -255,7 +256,7 @@ void luciole::BrowserController::open(const Location& location) {
 
 bool luciole::BrowserController::openText(const std::string& text) {
   if (text.empty()) {
-    showMessage("Enter a path or URI.");
+    showMessage(i18n::tr("browser.browser-controller.enter-path-or-uri"));
     return false;
   }
   try {
@@ -843,7 +844,7 @@ void luciole::BrowserController::activate(EntryId id) {
     if (entry->type == FileType::Directory && !entry->symlink) {
       open(location);
     } else {
-      showMessage("Restore this item before opening it.");
+      showMessage(i18n::tr("browser.browser-controller.restore-this-item-before-opening"));
     }
   } else if (location.isRecent()) {
     // A Recent item opens its file, or enters its folder.
@@ -853,7 +854,7 @@ void luciole::BrowserController::activate(EntryId id) {
       const auto callback = m_fileActivated;
       callback(*target);
     } else {
-      showMessage("This recent item no longer names a file.");
+      showMessage(i18n::tr("browser.browser-controller.this-recent-item-no-longer"));
     }
   } else if (entry->symlink) {
     queryFileType(
@@ -870,7 +871,7 @@ void luciole::BrowserController::activate(EntryId id) {
     if (const auto* target = entry->shortcutTarget(); target && *target != location) {
       open(*target);
     } else {
-      showMessage("This network location has no valid destination. Refresh and try again.");
+      showMessage(i18n::tr("browser.browser-controller.this-network-location-has-no"));
     }
   } else if (entry->type == FileType::Mountable) {
     activateMountable(location);
@@ -880,7 +881,7 @@ void luciole::BrowserController::activate(EntryId id) {
     const auto callback = m_fileActivated;
     callback(location);
   } else {
-    showMessage("Opening files is not available yet.");
+    showMessage(i18n::tr("browser.browser-controller.opening-files-not-available-yet"));
   }
 }
 
