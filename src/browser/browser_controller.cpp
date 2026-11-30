@@ -720,6 +720,16 @@ const luciole::FolderTotalsSnapshot* luciole::BrowserController::folderSize(Entr
   return found == m_folderSizeCache.end() ? nullptr : &found->second.totals;
 }
 
+void luciole::BrowserController::cancelFolderSizes() {
+  m_folderSizeQueue.clear();
+  for (auto& slot : m_folderSizeSlots) {
+    if (slot.running) {
+      slot.id = 0;
+      slot.service.cancel();
+    }
+  }
+}
+
 void luciole::BrowserController::syncFolderSizes() {
   for (auto iterator = m_folderSizeCache.begin(); iterator != m_folderSizeCache.end();) {
     const auto* entry = m_model.entry(iterator->first);

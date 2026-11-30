@@ -2264,6 +2264,8 @@
       "this-item-changed": "This item changed"
     },
     "folder-totals-view": {
+      "calculate": "Calculate",
+      "calculate-folder-contents": "Calculate folder contents",
       "calculated": "Calculated",
       "calculating": "Calculating…",
       "contents": "Contents",
@@ -2277,6 +2279,7 @@
       "links": "{count} link",
       "links-plural": "{count} links",
       "non-native-or-trash-items": "{count} non-native or Trash items could not be calculated.",
+      "not-calculated": "Not calculated",
       "other": "{count} other",
       "other-plural": "{count} other",
       "partial-result": "Partial result",
@@ -2461,6 +2464,7 @@
       "button-order": "Button Order",
       "cache": "Cache",
       "cached-thumbnails": "Cached Thumbnails",
+      "calculate-folder-sizes": "Calculate Folder Sizes",
       "clear-cache": "Clear Cache",
       "clear-shortcut": "Clear shortcut",
       "clearing": "Clearing…",
@@ -2522,6 +2526,7 @@
       "how-click-opens-files-and-folders": "How a click opens files and folders",
       "icon-size": "Icon Size",
       "icons-in-context-menus": "Icons in Context Menus",
+      "in-size-column-preview-and-properties": "In the Size column, preview and Properties; otherwise Properties offers Calculate",
       "include-parent-folders-when-entering-column": "Include parent folders when entering Column view",
       "item-count-and-free-space-even": "Item count and free space, even when idle",
       "kept-apart-from-browsers-icon-size": "Kept apart from the browser's icon size",

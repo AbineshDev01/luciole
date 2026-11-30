@@ -155,6 +155,14 @@ namespace {
     trashed.place = luciole::Location::trash();
     preview.show(trashed, 512);
     TEST_CHECK(preview.snapshot().totals.phase == luciole::FolderTotalsPhase::Idle);
+    // With folder totals off, a running walk stops and a new folder gets none.
+    preview.show(folder(tree), 512);
+    TEST_CHECK(preview.snapshot().totals.phase == luciole::FolderTotalsPhase::Running);
+    preview.setFolderTotals(false);
+    TEST_CHECK(preview.snapshot().totals.phase == luciole::FolderTotalsPhase::Idle);
+    preview.show(folder(other), 512);
+    TEST_CHECK(preview.snapshot().totals.phase == luciole::FolderTotalsPhase::Idle);
+    preview.setFolderTotals(true);
     preview.clear();
     TEST_CHECK(preview.snapshot().totals.phase == luciole::FolderTotalsPhase::Idle);
   }

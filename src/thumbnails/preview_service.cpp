@@ -179,7 +179,7 @@ struct luciole::PreviewService::State : std::enable_shared_from_this<State> {
   std::uint64_t serial = 0;
   int pixels = 0;
   ThumbnailOptions options;
-  bool running = false, pending = false, alive = true;
+  bool running = false, pending = false, alive = true, folderTotals = true;
   void resetSelection() {
     ++serial;
     pending = false;
@@ -271,6 +271,14 @@ void luciole::PreviewService::thumbnailsChanged() {
   m_state->imageChanged();
   m_state->notify();
 }
+void luciole::PreviewService::setFolderTotals(bool enabled) {
+  m_state->folderTotals = enabled;
+  if (!enabled && m_state->view.totals.phase != FolderTotalsPhase::Idle) {
+    m_state->totals.clear();
+    m_state->view.totals = {};
+    m_state->notify();
+  }
+}
 luciole::PreviewService::~PreviewService() {
   clear();
   m_state->alive = false;
@@ -326,7 +334,10 @@ void luciole::PreviewService::show(
   state.view.metadata = state.metadata.fields();
   // Folder contents are calculated once per selection: a new selection supersedes the running walk, while the same
   // folder keeps its totals across preview size changes. The walk only counts native folders, so others get no row.
-  if (entry->type == luciole::FileType::Directory && !entry->symlink && entry->location().isNative()) {
+  if (state.folderTotals
+      && entry->type == luciole::FileType::Directory
+      && !entry->symlink
+      && entry->location().isNative()) {
     if (!unchanged) {
       const std::array<DirectoryEntry, 1> root = {*entry};
       (void)state.totals.start(root);

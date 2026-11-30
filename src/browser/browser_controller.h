@@ -112,6 +112,8 @@ namespace luciole {
     // Folder sizes for the list view's bound rows: lazily walked, cached per entry, invalidated on publication.
     void requestFolderSize(EntryId id);
     const FolderTotalsSnapshot* folderSize(EntryId id) const;
+    // Drops queued walks and stops running ones; cached sizes stay.
+    void cancelFolderSizes();
 
     std::uint64_t contextSerial() const { return m_contextSerial; }
     bool canBack() const;

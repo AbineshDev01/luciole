@@ -206,7 +206,8 @@ BrowserPage::BrowserPage(
         [this] { m_dragDrop.cancelFileDrag(); }
     );
   }
-  m_listAdapter.setFolderSizeEnabled(true);
+  m_listAdapter.setFolderSizeEnabled(settings.calculateFolderSizes);
+  m_preview.setFolderTotals(settings.calculateFolderSizes);
   m_hub.attach(m_workspaceId, *this);
 }
 
@@ -2214,6 +2215,13 @@ void BrowserPage::applySettings(const luciole::BrowserSettings& settings, bool f
     m_browser.setShowBackups(settings.showBackups);
     for (const auto& column : m_miller.columns()) {
       column->browser->setShowBackups(settings.showBackups);
+    }
+  }
+  if (force || before.calculateFolderSizes != settings.calculateFolderSizes) {
+    m_listAdapter.setFolderSizeEnabled(settings.calculateFolderSizes);
+    m_preview.setFolderTotals(settings.calculateFolderSizes);
+    if (!settings.calculateFolderSizes) {
+      m_browser.cancelFolderSizes();
     }
   }
   if (force || before.millerColumnWidth != settings.millerColumnWidth) {

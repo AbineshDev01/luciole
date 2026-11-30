@@ -445,6 +445,10 @@ void SettingsDialog::addViewsPage() {
       P::ShowBackups, i18n::tr("ui.settings-dialog.show-backup-files"),
       i18n::tr("ui.settings-dialog.files-whose-names-end-in")
   );
+  addBool(
+      P::CalculateFolderSizes, i18n::tr("ui.settings-dialog.calculate-folder-sizes"),
+      i18n::tr("ui.settings-dialog.in-size-column-preview-and-properties")
+  );
   card(i18n::tr("ui.settings-dialog.sorting"));
   addChoice(
       P::SortBy, i18n::tr("ui.settings-dialog.sort-by"), sortFields(),

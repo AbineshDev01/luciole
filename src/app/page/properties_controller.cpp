@@ -479,7 +479,7 @@ PropertiesController::buildGeneral(const std::vector<luciole::DirectoryEntry>& t
   if (std::ranges::any_of(targets, [](const auto& entry) {
         return entry.type == luciole::FileType::Directory && !entry.symlink;
       })) {
-    auto view = std::make_unique<FolderTotalsView>(targets, [this] {
+    auto view = std::make_unique<FolderTotalsView>(targets, m_page.settings().calculateFolderSizes, [this] {
       m_metadataDirty = true;
       m_page.requestSync();
     });
