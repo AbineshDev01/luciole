@@ -100,7 +100,7 @@ public:
   const luciole::BrowserController& browser() const;
   luciole::BrowserController& locationBrowser() override;
   const luciole::BrowserController& locationBrowser() const;
-  void focusMiller(std::size_t index, bool reveal = true);
+  void focusMiller(std::size_t index, bool reveal = true) override;
   // A FileChooser portal page: `open` receives every Open but a single folder, which still navigates; `cancel`
   // receives an Escape nothing else consumed. Set before the scene is built.
   struct ChooserHooks {

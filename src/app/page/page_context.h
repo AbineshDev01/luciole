@@ -156,6 +156,8 @@ public:
   // The pane that holds the file grid or the Miller columns.
   virtual Flex& filePane() = 0;
   virtual MillerView& millerView() = 0;
+  // Focuses a Miller column; `reveal` scrolls it into view.
+  virtual void focusMiller(std::size_t index, bool reveal = true) = 0;
   virtual luciole::ViewMode viewMode() const = 0;
   virtual float gridIconSize() const = 0;
   virtual float rowIconSize() const = 0;
