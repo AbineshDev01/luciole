@@ -98,6 +98,8 @@ public:
 
   luciole::BrowserController& browser() override;
   const luciole::BrowserController& browser() const;
+  luciole::BrowserController& locationBrowser() override;
+  const luciole::BrowserController& locationBrowser() const;
   void focusMiller(std::size_t index, bool reveal = true);
   // A FileChooser portal page: `open` receives every Open but a single folder, which still navigates; `cancel`
   // receives an Escape nothing else consumed. Set before the scene is built.
@@ -347,9 +349,11 @@ private:
   bool windowKey(const KeyboardEvent& event);
   bool navigationKey(const KeyboardEvent& event, bool editing);
   bool millerKey(const KeyboardEvent& event);
-  // Parent folder: the parent Miller column when there is one, otherwise the parent folder, selecting the folder
-  // just left once it loads.
+  // Parent folder: the parent Miller column, a new column for the first column's parent, otherwise the parent
+  // folder, selecting the folder just left once it loads.
   void leaveFolder();
+  // Back or forward through the column history in Column view, otherwise the folder history.
+  void navigateHistory(bool back);
 
   // Frame: prepareFrame() syncs the page and its controllers, then layoutFrame() lays them out.
   void syncBrowser();
@@ -403,6 +407,8 @@ private:
   VirtualGridView* m_regularList = nullptr;
   bool m_millerFocusPending = false;
   bool m_restartMiller = false;
+  // The focused view's folder; a change resets the file view.
+  std::optional<luciole::Location> m_viewLocation;
   const luciole::BrowserController* m_lastBrowser = nullptr;
   luciole::ActivationMode m_activationMode = luciole::ActivationMode::DoubleClick;
   NameDialog* m_patternEditor = nullptr;

@@ -71,6 +71,8 @@ enum class DialogWidth : std::uint8_t { Small, Medium, Large };
 class PageContext {
 public:
   virtual luciole::BrowserController& browser() = 0;
+  // The folder shown as current, where location actions go: the deepest open Miller column, otherwise browser().
+  virtual luciole::BrowserController& locationBrowser() = 0;
   virtual luciole::ActionRequest requestFor(const std::vector<luciole::DirectoryEntry>& entries) const = 0;
   virtual luciole::ActionState
   actionState(luciole::BrowserAction action, const luciole::ActionRequest& request) const = 0;

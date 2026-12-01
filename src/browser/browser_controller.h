@@ -65,6 +65,7 @@ namespace luciole {
     const SortOptions& defaultSort() const { return m_defaultSort; }
     // Recent's sort when it has none of its own: last used first until changed, and kept apart from the default.
     void setRecentSort(SortOptions sort);
+    const SortOptions& recentSort() const { return m_recentSort; }
     // Per-folder settings looked up on every visit; nullptr or a disabled service means the defaults everywhere.
     // The service must outlive this controller.
     void setFolderViews(const FolderViewService* views) { m_folderViews = views; }
@@ -122,6 +123,8 @@ namespace luciole {
     bool canBack() const;
     bool canForward() const;
     bool canUp() const;
+    // The visited folders up to the current one, oldest first.
+    std::vector<Location> visitedLocations() const;
     const std::string& message() const { return m_message; }
     const std::string& searchQuery() const { return m_query; }
     std::size_t skippedSearchFolders() const { return m_searchActive ? m_search.skippedFolders() : 0; }
