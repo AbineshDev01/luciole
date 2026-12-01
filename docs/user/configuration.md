@@ -71,9 +71,11 @@ All keys belong in `[browser]`. Dimensions are logical pixels. View, zoom and so
 | `show_type_caption` | `false` | Type caption in Grid view |
 | `show_modified_caption` | `false` | Modified-time caption in Grid view |
 | `show_emblems` | `true` | File emblems |
+| `selection_gutters` | `true` | Keep visible gaps between adjacent selected tiles; disable for one connected selection block |
 | `show_hidden` | `false` | Hidden entries |
 | `show_backups` | `true` | Non-directory backup names ending in `~` |
 | `always_show_tab_bar` | `true` | Keep the tab bar visible with a single tab |
+| `center_tabs` | `false` | Group tabs in the middle of the tab bar instead of at its leading edge |
 | `always_show_status_bar` | `false` | Keep the status bar visible when idle, showing item count and free space |
 | `compact_menus` | `true` | Reduce context menu row height and padding without shrinking text |
 | `context_menu_icons` | `true` | Show action icons at the start of context menu rows; disabling removes the icon column only |

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <ranges>
 #include <stdexcept>
 #include <utility>
 
@@ -316,6 +317,12 @@ void luciole::BrowserController::home() { (void)openText("~"); }
 bool luciole::BrowserController::canBack() const { return !m_history.empty() && m_historyIndex > 0; }
 bool luciole::BrowserController::canForward() const {
   return !m_history.empty() && m_historyIndex + 1 < m_history.size();
+}
+std::vector<luciole::Location> luciole::BrowserController::visitedLocations() const {
+  return m_history
+      | std::views::take(m_historyIndex + 1)
+      | std::views::transform(&Visit::location)
+      | std::ranges::to<std::vector>();
 }
 
 bool luciole::BrowserController::back() {

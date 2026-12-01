@@ -348,6 +348,10 @@ void SettingsDialog::addAppearancePage(bool compositorSupportsSSD) {
       i18n::tr("ui.settings-dialog.even-with-single-tab")
   );
   addBool(
+      P::CenterTabs, i18n::tr("ui.settings-dialog.center-tabs"),
+      i18n::tr("ui.settings-dialog.group-tabs-in-middle-of-tab")
+  );
+  addBool(
       P::AlwaysShowStatusBar, i18n::tr("ui.settings-dialog.always-show-status-bar"),
       i18n::tr("ui.settings-dialog.item-count-and-free-space-even")
   );
@@ -435,6 +439,10 @@ void SettingsDialog::addViewsPage() {
   addBool(
       P::ShowEmblems, i18n::tr("ui.settings-dialog.link-and-read-only-emblems"),
       i18n::tr("ui.settings-dialog.badges-on-links-and-read-only")
+  );
+  addBool(
+      P::SelectionGutters, i18n::tr("ui.settings-dialog.selection-gutters"),
+      i18n::tr("ui.settings-dialog.keep-visible-gaps-between-adjacent")
   );
   card(i18n::tr("ui.settings-dialog.files"));
   addBool(
