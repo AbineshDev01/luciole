@@ -9,7 +9,7 @@
 #include <string_view>
 
 namespace luciole {
-  // Noctalia's built-in palette: light for ColorScheme::Light, dark otherwise.
+  // Built-in palette: Catppuccin Mocha for CatppuccinMocha, Noctalia's light for Light, Noctalia's dark otherwise.
   Palette defaultPalette(ColorScheme scheme);
   // $XDG_CONFIG_HOME/luciole/colors.toml
   std::filesystem::path palettePath();

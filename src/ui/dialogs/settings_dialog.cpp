@@ -316,7 +316,8 @@ void SettingsDialog::addAppearancePage(bool compositorSupportsSSD) {
       P::ColorScheme, i18n::tr("ui.settings-dialog.color-scheme"),
       {{i18n::tr("ui.settings-dialog.automatic"), luciole::ColorScheme::Auto},
        {i18n::tr("ui.settings-dialog.dark"), luciole::ColorScheme::Dark},
-       {i18n::tr("ui.settings-dialog.light"), luciole::ColorScheme::Light}},
+       {i18n::tr("ui.settings-dialog.light"), luciole::ColorScheme::Light},
+       {i18n::tr("ui.settings-dialog.catppuccin-mocha"), luciole::ColorScheme::CatppuccinMocha}},
       i18n::tr("ui.settings-dialog.automatic-follows-noctalias-theme-mode")
   );
   addFraction(

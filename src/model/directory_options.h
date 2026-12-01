@@ -48,7 +48,8 @@ namespace luciole {
   // Where a file picker opens when the requesting application suggests no folder.
   enum class ChooserStartFolder : std::uint8_t { Home, Last };
   // Which colors.toml table the palette comes from; Auto follows Noctalia's current mode.
-  enum class ColorScheme : std::uint8_t { Auto, Dark, Light };
+  // CatppuccinMocha is built in and ignores colors.toml.
+  enum class ColorScheme : std::uint8_t { Auto, Dark, Light, CatppuccinMocha };
   // When the toolbar shows the File Operations button; Busy keeps it while a job runs or a failed one is listed.
   enum class OperationsButton : std::uint8_t { Always, Busy, Never };
   // Complete column allocations, including the gap after their contents. Zero

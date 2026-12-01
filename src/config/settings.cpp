@@ -65,7 +65,8 @@ namespace {
   constexpr auto kColorSchemes = std::to_array<Named<luciole::ColorScheme>>(
       {{luciole::ColorScheme::Auto, "auto"},
        {luciole::ColorScheme::Dark, "dark"},
-       {luciole::ColorScheme::Light, "light"}}
+       {luciole::ColorScheme::Light, "light"},
+       {luciole::ColorScheme::CatppuccinMocha, "catppuccin_mocha"}}
   );
   constexpr auto kOperationsButtons = std::to_array<Named<luciole::OperationsButton>>(
       {{luciole::OperationsButton::Always, "always"},

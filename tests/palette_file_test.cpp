@@ -34,6 +34,13 @@ namespace {
     TEST_CHECK(defaultPalette(ColorScheme::Light) != defaultPalette(ColorScheme::Dark));
   }
 
+  void testCatppuccinMochaIgnoresFile() {
+    const auto mocha = parsePalette(kBothSchemes, "test", ColorScheme::CatppuccinMocha);
+    TEST_CHECK(mocha && *mocha == defaultPalette(ColorScheme::CatppuccinMocha));
+    TEST_CHECK(mocha->surface == hex("#1e1e2e"));
+    TEST_CHECK(parsePalette("[colors]\nsurface = \"blue\"\n", "test", ColorScheme::CatppuccinMocha));
+  }
+
   void testErrors() {
     TEST_CHECK(!parsePalette("[dark]\nsurface = \"#000000\"\n", "test", ColorScheme::Auto));
     TEST_CHECK(!parsePalette("[light]\nsurface = \"blue\"\n", "test", ColorScheme::Light));
@@ -43,6 +50,7 @@ namespace {
 int main() {
   testSchemeTables();
   testColorsOnlyFile();
+  testCatppuccinMochaIgnoresFile();
   testErrors();
   std::println("palette file checks passed");
   return 0;

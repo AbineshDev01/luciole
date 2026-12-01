@@ -53,6 +53,38 @@ namespace {
 } // namespace
 
 Palette luciole::defaultPalette(ColorScheme scheme) {
+  if (scheme == ColorScheme::CatppuccinMocha) {
+    return {
+        .primary = hex("#cba6f7"),
+        .onPrimary = hex("#11111b"),
+        .primaryContainer = hex("#45475a"),
+        .onPrimaryContainer = hex("#cba6f7"),
+        .secondary = hex("#89b4fa"),
+        .onSecondary = hex("#11111b"),
+        .secondaryContainer = hex("#45475a"),
+        .onSecondaryContainer = hex("#89b4fa"),
+        .tertiary = hex("#a6e3a1"),
+        .onTertiary = hex("#11111b"),
+        .tertiaryContainer = hex("#45475a"),
+        .onTertiaryContainer = hex("#a6e3a1"),
+        .error = hex("#f38ba8"),
+        .onError = hex("#11111b"),
+        .errorContainer = hex("#4b2c3c"),
+        .onErrorContainer = hex("#f38ba8"),
+        .surface = hex("#1e1e2e"),
+        .onSurface = hex("#cdd6f4"),
+        .onSurfaceVariant = hex("#a6adc8"),
+        .surfaceContainerLow = hex("#262637"),
+        .surfaceContainer = hex("#313244"),
+        .surfaceContainerHigh = hex("#45475a"),
+        .surfaceContainerHighest = hex("#585b70"),
+        .outlineVariant = hex("#6c7086"),
+        .shadow = hex("#11111b"),
+        .scrim = hex("#000000"),
+        .hover = hex("#b4befe"),
+        .onHover = hex("#11111b"),
+    };
+  }
   if (scheme == ColorScheme::Light) {
     return {
         .primary = hex("#5058b1"),
@@ -121,6 +153,9 @@ std::filesystem::path luciole::palettePath() { return configHome() / "luciole" /
 
 std::expected<Palette, std::string>
 luciole::parsePalette(std::string_view text, std::string_view source, ColorScheme scheme) {
+  if (scheme == ColorScheme::CatppuccinMocha) {
+    return defaultPalette(scheme);
+  }
   toml::table table;
   try {
     table = toml::parse(text, source);
@@ -161,6 +196,9 @@ luciole::parsePalette(std::string_view text, std::string_view source, ColorSchem
 }
 
 std::expected<Palette, std::string> luciole::loadPalette(const std::filesystem::path& path, ColorScheme scheme) {
+  if (scheme == ColorScheme::CatppuccinMocha) {
+    return defaultPalette(scheme);
+  }
   std::ifstream file(path, std::ios::binary);
   if (!file) {
     std::error_code error;
