@@ -409,8 +409,9 @@ private:
   VirtualGridView* m_regularList = nullptr;
   bool m_millerFocusPending = false;
   bool m_restartMiller = false;
-  // The focused view's folder; a change resets the file view.
+  // The focused view's folder and model; a folder change within the same view resets the file view.
   std::optional<luciole::Location> m_viewLocation;
+  const luciole::DirectoryModel* m_viewModel = nullptr;
   const luciole::BrowserController* m_lastBrowser = nullptr;
   luciole::ActivationMode m_activationMode = luciole::ActivationMode::DoubleClick;
   NameDialog* m_patternEditor = nullptr;

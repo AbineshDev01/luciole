@@ -2666,11 +2666,15 @@ void BrowserPage::syncBrowser() {
   const auto& model = browser().model();
   const auto& snapshot = model.snapshot();
   const bool moved = std::exchange(m_viewLocation, snapshot.location) != snapshot.location;
+  // Focusing another Miller column keeps that column's own scroll position.
+  const bool sameView = std::exchange(m_viewModel, &model) == &model;
   m_locationBar.syncLocation(location(), moved);
   if (moved) {
     m_renameController.cancelFileRename(false);
     m_siblingCompletion.cancel();
-    resetFileView();
+    if (sameView) {
+      resetFileView();
+    }
   }
   m_renameController.syncInlineTarget();
   if (auto restored = browser().takeRestoredViewport()) {
