@@ -1213,7 +1213,7 @@ namespace {
     TEST_CHECK(!trash.enabled && trash.reasonKey == "browser.action-registry.not-available-while-choosing-files");
     TEST_CHECK(R::state(A::Open, context, request).enabled);
     TEST_CHECK(R::state(A::SelectAll, context, request).enabled);
-    TEST_CHECK(luciole::chooserAction(A::CopyUri) && !luciole::chooserAction(A::Miller));
+    TEST_CHECK(luciole::chooserAction(A::CopyUri) && luciole::chooserAction(A::Miller));
     context.singleSelection = true;
     const auto all = R::state(A::SelectAll, context, request);
     TEST_CHECK(!all.enabled && all.reasonKey == "browser.action-registry.only-one-item-can-be-chosen");

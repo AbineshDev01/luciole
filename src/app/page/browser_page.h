@@ -110,6 +110,8 @@ public:
   void setChooser(ChooserHooks hooks);
   // Adds files a file picker returned to the shared recent list, as GTK's picker does.
   void rememberChosen(const std::vector<luciole::Location>& files);
+  // Filters the page's browser and every Miller column; new columns copy their parent's filter.
+  void setEntryFilter(const luciole::DirectoryModel::EntryFilter& filter);
   bool choosing() const override;
 
   ~BrowserPage();

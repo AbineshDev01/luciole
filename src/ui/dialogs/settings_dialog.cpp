@@ -576,7 +576,8 @@ void SettingsDialog::addFilePickerPage() {
   addChoice(
       P::ChooserViewMode, i18n::tr("ui.settings-dialog.view"),
       {{i18n::tr("ui.settings-dialog.grid"), luciole::ViewMode::Grid},
-       {i18n::tr("ui.settings-dialog.list"), luciole::ViewMode::List}},
+       {i18n::tr("ui.settings-dialog.list"), luciole::ViewMode::List},
+       {i18n::tr("ui.settings-dialog.columns"), luciole::ViewMode::Miller}},
       i18n::tr("ui.settings-dialog.kept-apart-from-browsers-view")
   );
   addNumber(

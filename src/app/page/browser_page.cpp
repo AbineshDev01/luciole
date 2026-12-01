@@ -1913,16 +1913,6 @@ void BrowserPage::rememberChosen(const std::vector<luciole::Location>& files) {
 }
 
 void BrowserPage::openTargets(const std::vector<luciole::DirectoryEntry>& targets) {
-  if (choosing()) {
-    if (targets.size() == 1
-        && (targets.front().type == luciole::FileType::Directory
-            || targets.front().type == luciole::FileType::Mountable)) {
-      browser().activate(targets.front().id);
-    } else {
-      m_chooser.open(targets);
-    }
-    return;
-  }
   if (m_miller.enabled()
       && targets.size() == 1
       && targets.front().type == luciole::FileType::Directory
@@ -1931,6 +1921,14 @@ void BrowserPage::openTargets(const std::vector<luciole::DirectoryEntry>& target
     (void)browser().model().select(targets.front().id);
     if (m_miller.enter()) {
       m_millerFocusPending = true;
+    }
+  } else if (choosing()) {
+    if (targets.size() == 1
+        && (targets.front().type == luciole::FileType::Directory
+            || targets.front().type == luciole::FileType::Mountable)) {
+      browser().activate(targets.front().id);
+    } else {
+      m_chooser.open(targets);
     }
   } else if (
       targets.size() == 1
@@ -2248,6 +2246,13 @@ void BrowserPage::setSearchRecursive(bool recursive) {
   m_browser.setSearchRecursive(recursive);
   for (const auto& column : m_miller.columns()) {
     column->browser->setSearchRecursive(recursive);
+  }
+}
+
+void BrowserPage::setEntryFilter(const luciole::DirectoryModel::EntryFilter& filter) {
+  m_browser.model().setEntryFilter(filter);
+  for (const auto& column : m_miller.columns()) {
+    column->browser->model().setEntryFilter(filter);
   }
 }
 
@@ -3228,25 +3233,17 @@ std::unique_ptr<Flex> BrowserPage::buildToolbar() {
       ui::segmented(
           {.out = &m_viewSwitch,
            .options =
-               [this] {
-                 std::vector<ui::SegmentedOption> views{
-                     {.label = "",
-                      .glyph = "layout-grid",
-                      .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.grid-view"), Action::Grid)},
-                     {.label = "",
-                      .glyph = "list",
-                      .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.list-view"), Action::List)}
-                 };
-                 // Column view is unavailable while choosing files.
-                 if (!choosing()) {
-                   views.push_back(
-                       {.label = "",
-                        .glyph = "columns-3",
-                        .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.column-view"), Action::Miller)}
-                   );
-                 }
-                 return views;
-               }(),
+               std::vector<ui::SegmentedOption>{
+                   {.label = "",
+                    .glyph = "layout-grid",
+                    .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.grid-view"), Action::Grid)},
+                   {.label = "",
+                    .glyph = "list",
+                    .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.list-view"), Action::List)},
+                   {.label = "",
+                    .glyph = "columns-3",
+                    .tooltip = luciole::shortcutTooltip(i18n::tr("app.browser-page.column-view"), Action::Miller)}
+               },
            .selectedIndex = m_viewMode == luciole::ViewMode::Grid ? 0U
                : m_viewMode == luciole::ViewMode::List            ? 1U
                                                                   : 2U,

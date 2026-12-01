@@ -1019,6 +1019,7 @@ bool luciole::chooserAction(BrowserAction action) {
   case A::Search:
   case A::Grid:
   case A::List:
+  case A::Miller:
   case A::ShowHidden:
   case A::ShowSidebar:
   case A::ShowPreview:
@@ -1049,7 +1050,6 @@ bool luciole::chooserAction(BrowserAction action) {
   case A::KeyboardShortcuts:
   case A::CreateFolder:
     return true;
-  case A::Miller:
   case A::ResetFolderView:
   case A::OpenWith:
   case A::ContainingFolder:

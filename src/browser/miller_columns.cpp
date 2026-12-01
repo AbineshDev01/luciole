@@ -20,6 +20,11 @@ luciole::MillerColumns::makeColumn(BrowserController& source, const Location& lo
   });
   column->browser->setFolderViews(source.folderViews());
   column->browser->setSearchRecursive(source.searchRecursive());
+  // File pickers limit what every column lists and selects.
+  column->browser->model().setSingleSelection(source.model().singleSelection());
+  if (const auto& filter = source.model().entryFilter()) {
+    column->browser->model().setEntryFilter(filter);
+  }
   if (inheritHistory) {
     column->browser->duplicateFrom(source);
   } else {
