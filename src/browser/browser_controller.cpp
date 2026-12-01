@@ -87,6 +87,7 @@ luciole::BrowserController::BrowserController(
     m_folderSizeSlots[index].service.setChangedCallback([this, index] { folderSizeSlotChanged(index); });
     m_folderSizeSlots[index].service.setNetworkFilesystemCheck(networkCheck);
     m_folderSizeSlots[index].service.setSameDeviceOnly(true);
+    m_folderSizeSlots[index].service.setItemLimit(m_folderSizeLimit);
   }
   updateMetadataPolicy();
 }
@@ -761,6 +762,19 @@ void luciole::BrowserController::requestFolderSize(EntryId id) {
   }
   m_folderSizeQueue.push_back(id);
   pumpFolderSizes();
+}
+
+void luciole::BrowserController::setFolderSizeLimit(std::size_t items) {
+  if (items == m_folderSizeLimit) {
+    return;
+  }
+  m_folderSizeLimit = items;
+  for (auto& slot : m_folderSizeSlots) {
+    slot.service.setItemLimit(items);
+  }
+  cancelFolderSizes();
+  m_folderSizeCache.clear();
+  notify();
 }
 
 const luciole::FolderTotalsSnapshot* luciole::BrowserController::folderSize(EntryId id) const {
